@@ -1,5 +1,7 @@
 # مخطط آبار الحفر (Drill Hole Planner)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24909008.svg)](https://doi.org/10.5281/zenodo.24909008)
+
 برنامج يعمل دون إنترنت لتخطيط آبار الاستكشاف انطلاقًا من مكشف نطاق تمعدن مائل محدود السمك في خندق.
 
 [English](README.md)
@@ -21,7 +23,9 @@
 
 ## الاستشهاد
 
-إذا استخدمت البرنامج فيُرجى الاستشهاد به (انظر `CITATION.cff`).
+إذا استخدمت البرنامج فيُرجى الاستشهاد به:
+
+Azab, I., 2026. Drill Hole Planner, version 2.0.1 [software]. Zenodo. https://doi.org/10.5281/zenodo.24909008
 
 ## المؤلف
 

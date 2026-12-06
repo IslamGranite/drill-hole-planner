@@ -1,5 +1,7 @@
 # Drill Hole Planner
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24909008.svg)](https://doi.org/10.5281/zenodo.24909008)
+
 Offline planning of exploration drill holes from a trench exposure of a thin, dipping mineralized structure.
 
 [العربية](README.ar.md)
@@ -63,7 +65,7 @@ npm install && npm run desktop   # build the Windows program in desktop/out/
 
 If you use this software, please cite it (see `CITATION.cff`):
 
-Azab, I., 2026. Drill Hole Planner, version 2.0. https://github.com/<user>/drill-hole-planner
+Azab, I., 2026. Drill Hole Planner, version 2.0.1 [software]. Zenodo. https://doi.org/10.5281/zenodo.24909008
 
 The method is described in: Azab, I. Drill Hole Planner: an offline tool for siting vertical or inclined exploration holes from trench exposures in rugged terrain and confining core drilling to the mineralized window (submitted).
 
