@@ -1,0 +1,16 @@
+{
+  "name": "drill-hole-planner",
+  "version": "2.0.0",
+  "description": "Offline planning of vertical or inclined exploration drill holes from trench exposures, with a percussion + core window, costs and Excel export",
+  "license": "MIT",
+  "author": "Islam Azab (https://orcid.org/0000-0002-9570-7652)",
+  "scripts": {
+    "test": "node tests/test.js",
+    "build": "node build.js",
+    "desktop": "node build.js && node desktop/pack.mjs win32",
+    "paper": "cd paper && node analysis.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1"
+  }
+}

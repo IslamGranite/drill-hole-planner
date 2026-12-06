@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Drill Hole Planner"
+version: 2.0.0
+date-released: 2026-12-06
+license: MIT
+authors:
+  - family-names: Azab
+    given-names: Islam
+    orcid: "https://orcid.org/0000-0002-9570-7652"
+    affiliation: "Nuclear Materials Authority, Cairo, Egypt"
+abstract: "Offline planning of vertical or inclined exploration drill holes from trench exposures in rugged terrain: collar siting for rig pads at any elevation, a percussion + core window that covers the alteration halo and dip uncertainty, costs and Excel export."
+keywords:
+  - drill-hole planning
+  - mineral exploration
+  - uranium
+  - trench
+  - core drilling
+  - percussion drilling
