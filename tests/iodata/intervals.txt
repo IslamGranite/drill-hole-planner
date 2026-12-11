@@ -1,0 +1,7 @@
+hole	from	to	lith
+DD-1	0	50	GR
+DD-1	50	54.2	QZ
+DD-1	54.2	56	QZ
+DD-2	0	60	GR
+DD-2	60	62	QZ
+DD-9	1	2	QZ

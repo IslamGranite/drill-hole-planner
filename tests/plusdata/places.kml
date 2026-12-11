@@ -1,0 +1,5 @@
+<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<Placemark><name>Camp</name><Point><coordinates>33.252,27.098,0</coordinates></Point></Placemark>
+<Placemark><name><![CDATA[Track A]]></name><ExtendedData><Data name="width"><value>4</value></Data></ExtendedData><LineString><coordinates>33.25,27.09 33.255,27.10 33.26,27.102</coordinates></LineString></Placemark>
+<Placemark><name>Protected</name><Polygon><outerBoundaryIs><LinearRing><coordinates>33.24,27.09 33.245,27.09 33.245,27.095 33.24,27.095 33.24,27.09</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>33.241,27.091 33.242,27.091 33.242,27.092 33.241,27.091</coordinates></LinearRing></innerBoundaryIs></Polygon></Placemark>
+</Document></kml>
