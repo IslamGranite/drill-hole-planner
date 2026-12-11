@@ -1,8 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Drill Hole Planner"
-version: 2.0.0
-date-released: 2026-12-06
+version: 2.6.0
+date-released: 2026-12-08
+doi: 10.5281/zenodo.24909008
+repository-code: "https://github.com/IslamGranite/drill-hole-planner"
+type: software
 license: MIT
 authors:
   - family-names: Azab
@@ -17,3 +20,4 @@ keywords:
   - trench
   - core drilling
   - percussion drilling
+  - digital elevation model

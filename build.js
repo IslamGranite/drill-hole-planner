@@ -10,6 +10,11 @@ const put = (mark, text) => { const i = html.indexOf(mark); if (i < 0) throw new
 put('/*FONTS*/', fonts);
 put('/*CORE*/', r('src/dhcore.js').toString());
 put('/*XLSX*/', r('src/xlsx.js').toString());
+put('/*DEM*/', r('src/dem.js').toString());
+put('/*TERRAIN*/', r('src/terrain.js').toString());
+put('/*IMAGERY*/', r('src/imagery.js').toString());
+put('/*PLUS*/', r('src/plus.js').toString());
+put('/*STRUCT*/', r('src/struct.js').toString());
 put('/*UI*/', r('src/ui.js').toString());
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/Drill_Hole_Planner.html'), html);

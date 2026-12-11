@@ -1,0 +1,21 @@
+case,quantity,program,closed_form,abs_diff
+HW inclined, level, D=15,collar distance Xc (m),19.1634,19.1634,0
+HW inclined, level, D=15,length to HW contact (m),17.3205,17.3205,0
+HW inclined, level, D=30,collar distance Xc (m),38.3267,38.3267,0
+HW inclined, level, D=30,length to HW contact (m),34.641,34.641,0
+HW inclined, level, D=50,collar distance Xc (m),63.8779,63.8779,0
+HW inclined, level, D=50,length to HW contact (m),57.735,57.735,0
+HW inclined, D=50,beta (deg),65,65,0
+HW inclined, D=50,core intercept lc (m),1.1034,1.1034,0
+pad 20 m below exposure, D=50,collar distance Xc (m),52.3309,52.3309,0
+pad 20 m below exposure, D=50,length (m),34.641,34.641,0
+footwall hole, dip 80, i 50,beta (deg),30,30,0
+vertical, level, D=50,collar distance (m),35.0104,35.0104,0
+vertical, level, D=50,beta (deg),35,35,0
+vertical, level, D=50,core intercept lc (m),1.7434,1.7434,0
+vertical, pad 10 m below,length (m),40,40,0
+vertical, surveyed pad 20 m down dip,cut depth (m),28.563,28.563,0
+core window, halo 2/1 m, margin 1 m,core from (m),54.5283,54.5283,0
+core window, halo 2/1 m, margin 1 m,core to (m),60.9418,60.9418,0
+UTM round trip (27.102 N, 33.255 E),latitude error (deg),0,0,0
+UTM round trip (27.102 N, 33.255 E),longitude error (deg),0,0,0

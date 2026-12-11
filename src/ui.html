@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drill Hole Planner</title>
+<style>
+/*FONTS*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f1f1f1);--mut:light-dark(#5a5a5a,#a9a9a9);--line:light-dark(#d9d9d9,#353535);--soft:light-dark(#f4f2f0,#1d1d1d);--red:light-dark(#c2302a,#ef5b50);--yel:light-dark(#e9b308,#f2c94c);--halo:light-dark(#f7e7a6,#5a4a14);--rock:light-dark(#f3e3dc,#2a2220);--perc:light-dark(#8a8a8a,#9a9a9a);--bad:light-dark(#b00020,#ff6b7d);--ok:light-dark(#1d7a3a,#5fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;overflow-x:clip}
+:lang(ar) body,body:lang(ar){line-height:1.7}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;justify-content:space-between}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-stretch:108%;font-weight:750;font-size:19px;margin:0 0 6px;letter-spacing:-.005em}
+.lead{color:var(--mut);max-width:80ch;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:24px;align-items:start}
+.step{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;background:var(--bg)}
+.step>h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;margin-inline-end:8px;vertical-align:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:3px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-height:40px}
+input[type=number]{width:7em}input.wide{width:10em}input.w5{width:5em}
+input.bad{border-color:var(--bad);outline:1px solid var(--bad)}
+button{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:7px;padding:7px 13px;min-height:40px;cursor:pointer}
+button:hover{background:var(--soft)}
+button.pri{background:var(--ink);color:var(--bg)}button.pri:hover{opacity:.88}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;font-weight:500;padding:6px 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big2 button{text-align:start;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px}
+.big2 button span{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:2px}
+.big2 button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--yel) 14%,transparent)}
+.note{font-size:14px;color:var(--mut);margin:4px 0}
+details{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px}
+summary{cursor:pointer;font-weight:600;font-size:15px}
+.hrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:end;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px}
+.hrow.sel{border-color:var(--red);background:color-mix(in srgb,var(--yel) 10%,transparent)}
+.hrow input{min-height:36px;padding:4px 6px}.hrow input[type=number]{width:6em}.hrow input.nm{width:6em}.hrow input.ll{width:9em}
+.hrow .x{margin-inline-start:auto;border:0;font-size:20px;padding:2px 10px;min-height:34px}
+.hrow .pick{border:0;padding:2px 6px;min-height:34px;font-size:18px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin:0 0 14px}
+.kpis div{border-top:3px solid var(--ink);padding-top:6px}
+.kpis div.c{border-top-color:var(--red)}.kpis div.p{border-top-color:var(--perc)}.kpis div.s{border-top-color:var(--ok)}
+.kpis b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(22px,2.4vw,30px);line-height:1.1;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+:dir(rtl) .kpis b{text-align:right}
+.kpis span{font-size:13px;color:var(--mut)}
+.fig{position:relative;height:min(62vh,560px);min-height:360px;border:1px solid var(--line);border-radius:12px;overflow:hidden;direction:ltr}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12.5px Archivo,"Noto Sans Arabic",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.cap{font-size:13px;color:var(--mut);margin:6px 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5em,1fr));gap:8px 16px;margin:6px 0 10px}
+.dl div span{display:block;font-size:13px;color:var(--mut)}.dl div b{font-size:17px;direction:ltr;unicode-bidi:isolate}
+.log{direction:ltr}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:22px;height:10px;vertical-align:-1px;margin-inline-end:5px;border-radius:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start}
+th{font-size:12.5px;color:var(--mut);font-weight:600;vertical-align:bottom;white-space:normal}
+td{font-variant-numeric:tabular-nums}
+td.n{direction:ltr;unicode-bidi:isolate}
+tbody tr{cursor:pointer}tr.sel td{background:color-mix(in srgb,var(--yel) 15%,transparent)}
+td.err{color:var(--bad);white-space:normal;text-align:start}
+.msgs{margin:8px 0 0;padding:0;list-style:none}
+.msgs li{font-size:14px;margin:6px 0;padding:7px 12px;border-inline-start:4px solid var(--yel);background:var(--soft)}
+.msgs li.e{border-inline-start-color:var(--bad)}
+label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:40px}label.chk input{width:20px;height:20px;min-height:0}
+.figtabs{margin:0 0 8px}.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+button:disabled{opacity:.4;cursor:not-allowed}
+.ddg{margin-top:6px}.ddg summary{cursor:pointer;font-weight:600;padding:6px 0}
+.ddt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px;margin:6px 0}.ddt th{text-align:start;font-weight:600;color:var(--mut);border-bottom:1px solid var(--line);padding:5px 4px}
+.ddt td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:middle}.ddt td:first-child,.ddt th:first-child{white-space:normal;overflow-wrap:break-word}.ddt th{white-space:normal}.ddt td:nth-child(2){white-space:nowrap;text-align:center}.ddt th:nth-child(2){text-align:center}.ddt td:nth-child(3){text-align:end}.ddt button{min-height:30px;padding:2px 9px;font-size:13px}.ddt tr.on td{background:var(--soft)}
+.ddn{margin:6px 0 0;padding-inline-start:18px;font-size:13px;color:var(--mut)}.ddn li{margin:3px 0}
+h3.sub{font-size:14.5px;margin:12px 0 2px;font-weight:650}
+textarea{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.lrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}.lrow:first-child{border-top:0}.lrow label{font-size:12.5px}.lrow input,.lrow select{min-height:36px;padding:4px 6px;width:100%;box-sizing:border-box}.lrow .x{min-height:36px}
+.fitbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}.fitbox table{border-collapse:collapse;font-size:13px;width:100%}.fitbox td,.fitbox th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:start}
+.prob{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 8px}.prob div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:120px}.prob b{display:block;font-size:20px}.prob span{font-size:12.5px;color:var(--mut)}.prob .lo b{color:var(--red)}
+.maptools{margin:8px 0 0;gap:6px 14px;align-items:center}.maptools label.chk{min-height:32px}label.inl{flex-direction:row;align-items:center;gap:6px}
+.lay{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.lay:first-child{border-top:0}
+.lay .nm{font-weight:600;overflow-wrap:anywhere}.lay .nm small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}.lay .bt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.lay .bt button{min-height:32px;padding:3px 9px;font-size:13px}
+.lay input[type=range]{grid-column:2/4;width:100%;min-height:0}.lay input[type=checkbox]{width:20px;height:20px;min-height:0}.badge{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--soft);margin-inline-end:6px;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:12px;padding:16px 18px;width:min(1200px,100%);max-height:96vh;overflow:auto}
+.gcpwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}.gcpimg{position:relative;height:min(68vh,640px);border:1px solid var(--line);border-radius:8px;overflow:hidden;direction:ltr}.gcpimg canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.gcpside label{display:flex;flex-direction:column;gap:4px}.gp{display:grid;grid-template-columns:28px 1fr 1fr 30px;gap:4px;align-items:center;margin:6px 0;font-size:13px}.gp input{min-height:34px;padding:4px 6px;width:100%}.gp button{min-height:30px;padding:2px 6px}.gp small{grid-column:2/4;color:var(--mut)}
+@media(max-width:900px){.gcpwrap{grid-template-columns:1fr}}
+
+.alt{width:100%;font-size:13.5px;margin-top:6px}.alt td,.alt th{padding:4px 6px}
+.toast{position:fixed;inset-inline-end:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:10px}
+.eq{background:var(--soft);border-radius:8px;padding:9px 12px}.eq b{display:block;font-size:16px;direction:ltr;unicode-bidi:isolate}.eq span{font-size:13.5px;color:var(--mut)}
+:dir(rtl) .eq b{text-align:right}
+
+
+
+/* ---------- application workspace ---------- */
+html,body{height:100%}
+body{font-size:15px}
+#app{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;height:100vh;height:100dvh}
+#topbar{display:flex;align-items:center;gap:6px 18px;padding:4px 10px;border-bottom:1px solid var(--line);background:var(--soft);flex-wrap:wrap}
+.brand b{font-stretch:110%;font-weight:800;font-size:16px}.brand span{color:var(--mut);font-size:13.5px;margin-inline-start:10px}
+#menubar{display:flex;flex-wrap:wrap}
+.menu{position:relative}
+.mtop{border:0;background:none;font-weight:500;padding:5px 10px;min-height:32px;border-radius:6px}
+.mtop[aria-expanded=true],.mtop:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.dd{display:none;position:absolute;top:100%;inset-inline-start:0;z-index:30;min-width:250px;background:var(--bg);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:5px}
+.menu.open .dd{display:block}
+.dd button{display:flex;justify-content:space-between;gap:16px;width:100%;border:0;background:none;text-align:start;font-weight:400;font-size:14.5px;padding:6px 10px;min-height:32px;border-radius:6px}
+.dd button:hover,.dd button:focus-visible{background:var(--soft)}
+.dd kbd{font:12px ui-monospace,monospace;color:var(--mut)}.dd hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 8px;border-bottom:1px solid var(--line)}
+.tb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font-weight:500;font-size:13.5px;padding:4px 9px;min-height:32px}
+.tb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 5px}
+.tbl{margin-inline-start:auto}.tbl button{min-height:30px;padding:3px 10px;font-size:13.5px}
+#main{display:grid;grid-template-columns:var(--wside,360px) 5px minmax(0,1fr) 5px var(--wprops,390px);min-height:0}
+#main.noside{grid-template-columns:0 0 minmax(0,1fr) 5px var(--wprops,390px)}#main.noside #side{display:none}
+#main.noprops{grid-template-columns:var(--wside,360px) 5px minmax(0,1fr) 0 0}#main.noprops #props{display:none}
+#main.noside.noprops{grid-template-columns:0 0 minmax(0,1fr) 0 0}
+#side{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}
+#tree{flex:0 0 auto;max-height:46%;overflow:auto;padding:6px 6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+#tree ul{list-style:none;margin:0;padding-inline-start:14px}#tree>ul{padding:0}
+#tree button{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;text-align:start;font-weight:400;font-size:14px;padding:3px 6px;min-height:28px;border-radius:6px}
+#tree button:hover{background:var(--soft)}#tree button[aria-current=true]{background:color-mix(in srgb,var(--yel) 22%,transparent);font-weight:600}
+#tree .cnt{margin-inline-start:auto;font-size:12px;color:var(--mut);background:var(--soft);border-radius:8px;padding:0 6px}
+#tree .root{font-weight:700}
+#panel{flex:1 1 auto;overflow:auto;padding:10px}
+#panel .step{border:0;padding:4px 2px;margin:0}
+#panel .step>h2 .n{display:none}
+#panel .step>h2{font-size:17px}
+#center{overflow:auto;padding:10px 12px;min-height:0}
+#center .fig{height:calc(100% - 0px);min-height:360px}
+#res{display:flex;flex-direction:column;min-height:100%}
+#res>h2{display:none}
+#res .fig{flex:1 1 auto;height:auto;min-height:340px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin:0 0 8px}
+.kpis b{font-size:clamp(16px,1.35vw,21px);white-space:nowrap}
+#props{overflow:auto;padding:10px;border-inline-start:1px solid var(--line)}
+#props .card,#det{border:0;padding:0;margin:0}
+.vsplit{cursor:col-resize;background:transparent}.vsplit:hover{background:var(--line)}
+.hsplit{height:5px;cursor:row-resize;border-top:1px solid var(--line)}.hsplit:hover{background:var(--line)}
+#bottom{height:var(--hgrid,250px);display:flex;flex-direction:column;min-height:0}
+#bottom.min{height:40px}#bottom.min #gridbox,#bottom.min #resbox{display:none}
+.gbar{display:flex;align-items:center;gap:8px;padding:4px 8px;flex-wrap:wrap}
+.gbar .seg button{min-height:30px;padding:3px 10px;font-size:13.5px}
+.gbar .seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#gtools{display:flex;gap:6px;flex-wrap:wrap}#gtools button{min-height:30px;padding:3px 10px;font-size:13px;font-weight:500}
+.gtoggle{margin-inline-start:auto;border:0;min-height:30px;padding:2px 8px}.gtoggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+#bottom.min .gtoggle svg{transform:rotate(180deg)}
+#gridbox,#resbox{flex:1 1 auto;overflow:auto;padding:0 8px 8px}
+table.dgrid{border-collapse:separate;border-spacing:0;width:max-content;font-size:13.5px}
+table.dgrid th{position:sticky;top:0;background:var(--soft);z-index:1;text-align:start;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.dgrid td{padding:0;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);text-align:start}
+table.dgrid td.rn{padding:0 6px;color:var(--mut);font-size:12px;text-align:center;background:var(--soft)}
+table.dgrid input,table.dgrid select{border:0;border-radius:0;min-height:30px;padding:3px 6px;width:9.5em;font-size:13.5px;background:transparent}
+table.dgrid input:focus{outline:2px solid var(--red);outline-offset:-2px;background:var(--bg)}
+table.dgrid tr.sel td{background:color-mix(in srgb,var(--yel) 14%,transparent)}
+table.dgrid .x{border:0;min-height:28px;padding:0 8px;font-size:17px;background:none}
+#status{display:flex;gap:16px;align-items:center;padding:2px 10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut);background:var(--soft)}
+#status .note{font-size:12px;margin:0!important;margin-inline-start:auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}#stmsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbox h2{font-size:19px}
+.ipmap select{min-height:30px;font-size:13px;padding:2px 4px;width:100%}
+.ipprev{font-size:12.5px}.ipprev td{white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
+.rec{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.rec small{display:block;color:var(--mut)}
+.xsinfo{background:color-mix(in srgb,#7c3aed 7%,transparent);border-inline-start:3px solid #7c3aed;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.75}.xsinfo b{font-weight:700}.xsinfo:empty{display:none}
+#xstep h3{font-size:15px;margin:12px 0 4px}
+.vgen{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.fdout{font-size:15px;line-height:1.9;margin:8px 0}.fdout b{font-size:22px}
+.stleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.stleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+#fig canvas.v3{touch-action:none;cursor:grab;width:100%;height:100%}
+table.ict{border-collapse:collapse;font-size:13px}table.ict td,table.ict th{border-bottom:1px solid var(--line);padding:3px 8px;text-align:center}
+#panel > .step.off{display:none}
+.sumrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0}.sumrow span{color:var(--mut)}
+.npkeep{border:1px solid var(--line);border-radius:9px;padding:6px 12px 10px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px 18px}.npkeep legend{font-weight:600;padding:0 4px}
+.chk{display:inline-flex;align-items:center;gap:6px}
+.ipmap table{border-collapse:collapse;width:max-content;min-width:100%}.ipmap th{text-align:start;font-size:13px;padding:2px 6px;white-space:nowrap}.ipmap td{padding:2px 4px}
+.ipprev{border-collapse:collapse}.ipprev th,.ipprev td{border:1px solid var(--line);padding:2px 6px}.ipprev .on{background:color-mix(in srgb,var(--yel) 20%,transparent)}
+.dd button[aria-checked=true]>span:first-child::before{content:'✓ ';}.dd button[aria-checked=false]>span:first-child::before{content:'   ';white-space:pre}
+@media(max-width:1000px){#app{display:block;height:auto}#main{display:block}#side,#props{border:0}#tree{max-height:none}#bottom{height:auto}.vsplit,.hsplit{display:none}#center{overflow:visible}#res .fig{height:60vh}#gridbox,#resbox{max-height:60vh}}
+@media print{#topbar,#toolbar,#side,.vsplit,.hsplit,.gbar,#gridbox,#status,.noprint{display:none!important}#app,#main{display:block;height:auto}#resbox{display:block!important}#bottom{height:auto}.fig{height:420px}body{font-size:12px}#props{border:0}}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="topbar"><div class="brand"><b data-t="title"></b><span id="pname"></span></div><nav id="menubar" role="menubar"><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mFile"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="new"><span data-t="miNew"></span></button><button type="button" role="menuitem" data-act="bo"><span data-t="miOpen"></span><kbd>Ctrl+O</kbd></button><button type="button" role="menuitem" data-act="recent"><span data-t="miRecent"></span></button><hr><button type="button" role="menuitem" data-act="bs"><span data-t="miSave"></span><kbd>Ctrl+S</kbd></button><button type="button" role="menuitem" data-act="saveas"><span data-t="miSaveAs"></span></button><hr><button type="button" role="menuitem" data-act="bp"><span data-t="miPrint"></span><kbd>Ctrl+P</kbd></button><hr><button type="button" role="menuitem" data-act="be"><span data-t="miExample"></span></button></div></div><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mImport"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="imp"><span data-t="miImpTable"></span></button><button type="button" role="menuitem" data-act="dem-load"><span data-t="miImpDem"></span></button><button type="button" role="menuitem" data-act="img-sat"><span data-t="miImpSat"></span></button><button type="button" role="menuitem" data-act="img-geo"><span data-t="miImpGeo"></span></button><button type="button" role="menuitem" data-act="vec-add"><span data-t="miImpGis"></span></button><button type="button" role="menuitem" data-act="las"><span data-t="miImpLas"></span></button><hr><button type="button" role="menuitem" data-act="bo"><span data-t="miImpProj"></span></button></div></div><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mExport"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="bx"><span data-t="miXlsx"></span></button><button type="button" role="menuitem" data-act="bmine"><span data-t="miMine"></span></button><button type="button" role="menuitem" data-act="bdrl"><span data-t="miDrl"></span></button><hr><button type="button" role="menuitem" data-act="map-png"><span data-t="miPng"></span></button><button type="button" role="menuitem" data-act="map-tif"><span data-t="miTif"></span></button><button type="button" role="menuitem" data-act="bk"><span data-t="miKml"></span></button><button type="button" role="menuitem" data-act="bg"><span data-t="miGpx"></span></button><hr><button type="button" role="menuitem" data-act="geojson"><span data-t="miGeoJson"></span></button><button type="button" role="menuitem" data-act="shp"><span data-t="miShp"></span></button><hr><button type="button" role="menuitem" data-act="report"><span data-t="miReport"></span></button></div></div><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mData"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="n:st-exp"><span data-t="nExp"></span></button><button type="button" role="menuitem" data-act="n:demstep"><span data-t="nDem"></span></button><button type="button" role="menuitem" data-act="n:imgstep"><span data-t="nImg"></span></button><button type="button" role="menuitem" data-act="n:st-str"><span data-t="nStr"></span></button><button type="button" role="menuitem" data-act="n:xstep"><span data-t="nXs"></span></button><button type="button" role="menuitem" data-act="n:rdbox"><span data-t="nRd"></span></button><button type="button" role="menuitem" data-act="g:trenches"><span data-t="nTr"></span></button><button type="button" role="menuitem" data-act="g:zones2"><span data-t="nZn"></span></button><button type="button" role="menuitem" data-act="g:drilled"><span data-t="nDrl"></span></button><button type="button" role="menuitem" data-act="g:svRows"><span data-t="nSv"></span></button><button type="button" role="menuitem" data-act="g:assays"><span data-t="nAs"></span></button><hr><button type="button" role="menuitem" data-act="g:ocRows"><span data-t="nOc"></span></button><button type="button" role="menuitem" data-act="g:qcRows"><span data-t="nQc"></span></button><button type="button" role="menuitem" data-act="g:cpRows"><span data-t="nCp"></span></button><button type="button" role="menuitem" data-act="g:dipRows"><span data-t="nDp"></span></button><button type="button" role="menuitem" data-act="g:icpts"><span data-t="nIcp"></span></button></div></div><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mPlan"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="n:st-drill"><span data-t="nDrill"></span></button><button type="button" role="menuitem" data-act="g:holes"><span data-t="nHoles"></span></button><button type="button" role="menuitem" data-act="n:st-core"><span data-t="nCore"></span></button><button type="button" role="menuitem" data-act="n:fieldstep"><span data-t="nField"></span></button><hr><button type="button" role="menuitem" data-act="n:surfstep"><span data-t="nSurf"></span></button><button type="button" role="menuitem" data-act="n:ocstep"><span data-t="nOcS"></span></button><button type="button" role="menuitem" data-act="n:gamstep"><span data-t="nGam"></span></button><button type="button" role="menuitem" data-act="n:qcstep"><span data-t="nQcS"></span></button><hr><button type="button" role="menuitem" data-act="field"><span data-t="miField"></span></button></div></div><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mAnal"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="n:uncstep"><span data-t="nUnc"></span></button><button type="button" role="menuitem" data-act="n:drillstep"><span data-t="nFit"></span></button><button type="button" role="menuitem" data-act="g:results"><span data-t="nRes"></span></button><hr><button type="button" role="menuitem" data-act="spacing"><span data-t="miSpacing"></span></button><button type="button" role="menuitem" data-act="nexthole"><span data-t="miNext"></span></button><hr><button type="button" role="menuitem" data-act="fv-stereo"><span data-t="fvStereo"></span></button><button type="button" role="menuitem" data-act="fv-3d"><span data-t="fv3d"></span></button><button type="button" role="menuitem" data-act="fv-qc"><span data-t="fvQc"></span></button></div></div><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mView"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="fv-sec"><span data-t="fvSec"></span></button><button type="button" role="menuitem" data-act="fv-map"><span data-t="fvMap"></span></button><button type="button" role="menuitem" data-act="fv-long"><span data-t="fvLong"></span></button><button type="button" role="menuitem" data-act="fv-3d"><span data-t="fv3d"></span></button><button type="button" role="menuitem" data-act="fv-stereo"><span data-t="fvStereo"></span></button><button type="button" role="menuitem" data-act="fv-qc"><span data-t="fvQc"></span></button><hr><button type="button" role="menuitem" data-act="tg-side"><span data-t="miSide"></span></button><button type="button" role="menuitem" data-act="tg-props"><span data-t="miProps"></span></button><button type="button" role="menuitem" data-act="tg-grid"><span data-t="miGrid"></span></button><hr><button type="button" role="menuitem" data-act="lg-ar"><span data-t="miAr"></span></button><button type="button" role="menuitem" data-act="lg-en"><span data-t="miEn"></span></button></div></div><div class="menu"><button type="button" class="mtop" aria-haspopup="true" data-t="mHelp"></button><div class="dd" role="menu"><button type="button" role="menuitem" data-act="n:ddguide"><span data-t="ddgS"></span></button><button type="button" role="menuitem" data-act="mth"><span data-t="miMth"></span></button><button type="button" role="menuitem" data-act="about"><span data-t="miAbout"></span></button></div></div></nav></header>
+<div id="toolbar"><button type="button" class="tb" data-act="new" data-tt="tbNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z M14 3v5h5 M12 11v7 M8.5 14.5h7"/></svg><span data-t="tbNew"></span></button><button type="button" class="tb" data-act="bo" data-tt="tbOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-t="tbOpen"></span></button><button type="button" class="tb" data-act="bs" data-tt="tbSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M8 3v6h8V3 M8 21v-7h8v7"/></svg><span data-t="tbSave"></span></button><i class="sep"></i><button type="button" class="tb" data-act="imp" data-tt="tbImp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 19h16"/></svg><span data-t="tbImp"></span></button><i class="sep"></i><button type="button" class="tb" data-act="bx" data-tt="xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16"/></svg><span data-t="xlsx"></span></button><button type="button" class="tb" data-act="bmine" data-tt="tbMine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l8-16 8 16z M8 13h8"/></svg><span data-t="tbMine"></span></button><button type="button" class="tb" data-act="bdrl" data-tt="tbDrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7z M10 7h4 M10 11h4 M10 15h2"/></svg><span data-t="tbDrl"></span></button><button type="button" class="tb" data-act="map-png" data-tt="tbMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6"/></svg><span data-t="tbMap"></span></button><i class="sep"></i><button type="button" class="tb" data-act="bu" data-tt="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5 M4 12h11a5 5 0 0 1 0 10h-2"/></svg><span data-t="undo"></span></button><span class="seg tbl" role="group" aria-label="Language"><button type="button" id="lg-ar">العربية</button><button type="button" id="lg-en">English</button></span></div>
+<div hidden><button type="button" id="bx"></button><button type="button" id="bs"></button><button type="button" id="bo"></button><input type="file" id="fo" accept=".json,application/json" hidden><button type="button" id="bk"></button><button type="button" id="bg"></button><button type="button" id="bmine"></button><button type="button" id="bdrl"></button><button type="button" id="bp"></button><button type="button" id="bu"></button><button type="button" id="be"></button></div>
+<div id="main">
+<aside id="side"><nav id="tree" aria-label="project"></nav><div id="panel">
+<section class="step" id="st-exp">
+<h2><span class="n">1</span><span data-t="s1"></span></h2>
+<p class="note" data-t="s1n"></p>
+<div class="row"><label style="flex:1"><span data-t="name"></span><input id="nm" type="text" style="width:100%"></label></div>
+<div class="row"><span class="seg" role="group"><button type="button" id="cs-geo" data-t="latlon"></button><button type="button" id="cs-utm">UTM</button></span></div>
+<div class="row" id="geo"><label><span data-t="lat"></span><input id="lat" class="wide" inputmode="decimal" placeholder="27.1020 / 27 06 07 N" dir="ltr"></label><label><span data-t="lon"></span><input id="lon" class="wide" inputmode="decimal" placeholder="33.2550 / 33 15 18 E" dir="ltr"></label></div>
+<div class="row" id="utm"><label><span data-t="zone"></span><input id="zone" type="number" class="w5" min="1" max="60" step="1"></label><label><span data-t="hemi"></span><select id="hemi"><option value="N" data-t="north"></option><option value="S" data-t="south"></option></select></label><label><span data-t="east"></span><input id="e0" type="number" class="wide" step="0.1"></label><label><span data-t="northing"></span><input id="n0" type="number" class="wide" step="0.1"></label></div>
+<div class="row"><label><span data-t="elev"></span><input id="z0" type="number" step="0.1"></label></div>
+<p class="note" id="conv"></p>
+<details><summary data-t="azref"></summary>
+<div class="row"><span class="seg" role="group"><button type="button" id="rf-true" data-t="tn"></button><button type="button" id="rf-mag" data-t="mn"></button><button type="button" id="rf-grid" data-t="gn"></button></span></div>
+<div class="row" id="dclrow"><label><span data-t="decl"></span><input id="decl" type="number" step="0.1"></label></div>
+</details>
+</section>
+
+<section class="step" id="demstep">
+<h2><span class="n">2</span><span data-t="sDem"></span></h2>
+<p class="note" data-t="sDemN"></p>
+<div class="row"><button type="button" class="pri" id="dem-load" data-t="demLoad"></button><input type="file" id="dem-file" accept=".tif,.tiff,.asc,.txt,.xyz,.csv,.dat" hidden><button type="button" id="dem-demo" data-t="demDemo"></button><button type="button" id="dem-del" data-t="demDel"></button></div>
+<div id="dembox">
+<div class="row" id="demcrsrow"><label><span data-t="demCrs"></span><select id="demCrs"><option value="auto" data-t="crsAuto"></option><option value="utm" data-t="crsUtm"></option><option value="geo" data-t="crsGeo"></option><option value="22992">Egypt 1907 / Red Belt (EPSG 22992)</option><option value="22993">Egypt 1907 / Purple Belt (EPSG 22993)</option><option value="22994">Egypt 1907 / Extended Purple Belt (EPSG 22994)</option><option value="22991">Egypt 1907 / Blue Belt (EPSG 22991)</option><option value="local" data-t="crsLocal"></option></select></label><label id="demZoneL"><span data-t="zone"></span><input id="demZone" type="number" class="w5" min="1" max="60" step="1"></label><label id="demOrderL"><span data-t="demOrder"></span><select id="demOrder"><option value="xyz">X Y Z</option><option value="yxz">Y X Z</option></select></label></div>
+<div class="row" id="demradrow"><label><span data-t="demRad"></span><input id="demRad" type="number" min="100" max="3000" step="50"></label><label><span data-t="demOff"></span><input id="demOff" type="number" step="0.1"></label></div>
+<p class="note" id="deminfo"></p>
+</div>
+<ul class="msgs" id="demmsg"></ul>
+</section>
+
+<section class="step" id="imgstep">
+<h2><span class="n">3</span><span data-t="sImg2"></span></h2>
+<p class="note" data-t="sImgN"></p>
+<div class="row"><button type="button" class="pri" id="img-sat" data-t="imgSat"></button><button type="button" class="pri" id="img-geo" data-t="imgGeo"></button><input type="file" id="img-file" multiple hidden accept=".tif,.tiff,.jpg,.jpeg,.png,.gif,.webp,.bmp,.kml,.kmz,.tfw,.tifw,.jgw,.jpgw,.pgw,.pngw,.gfw,.bpw,.wld,.prj"></div>
+<details id="imgopt"><summary data-t="imgOpt"></summary>
+<div class="row"><label><span data-t="imgCrs"></span><select id="imgCrs"><option value="utm" data-t="crsUtm"></option><option value="geo" data-t="crsGeo"></option><option value="22992">Egypt 1907 / Red Belt (EPSG 22992)</option><option value="22993">Egypt 1907 / Purple Belt (EPSG 22993)</option><option value="22994">Egypt 1907 / Extended Purple Belt (EPSG 22994)</option><option value="22991">Egypt 1907 / Blue Belt (EPSG 22991)</option><option value="local" data-t="crsLocal"></option></select></label><label id="imgzonelab"><span data-t="zone"></span><input id="imgZone" type="number" class="w5" min="1" max="60" step="1"></label></div>
+<div class="row"><label><span data-t="imgRad"></span><input id="imgRad" type="number" min="200" max="20000" step="100"></label><label><span data-t="imgBands"></span><input id="imgBands" type="text" class="w5" dir="ltr" placeholder="1,2,3"></label></div>
+<p class="note" data-t="imgOptN"></p>
+</details>
+<div id="layers"></div>
+<div class="row"><button type="button" id="vec-add" data-t="vecAdd"></button><input type="file" id="vec-file" multiple hidden accept=".shp,.dbf,.shx,.prj,.cpg,.kml,.kmz,.geojson,.json,.csv,.txt,.dxf"></div>
+<p class="note" data-t="vecN"></p>
+<div id="vlayers"></div>
+<ul class="msgs" id="imgmsg"></ul>
+</section>
+
+<section class="step" id="st-str">
+<h2><span class="n">4</span><span data-t="s2"></span></h2>
+<div class="row"><label><span data-t="dip"></span><input id="dip" type="number" min="1" max="89" step="1"></label><label><span data-t="dd"></span><input id="dd" type="number" min="0" max="360" step="1"></label><label><span data-t="t"></span><input id="t" type="number" min="0.01" step="0.05"></label></div>
+<div class="row"><label><span data-t="haloHW"></span><input id="haloHW" type="number" min="0" step="0.1"></label><label><span data-t="haloFW"></span><input id="haloFW" type="number" min="0" step="0.1"></label></div>
+<div class="row"><label><span data-t="dDip"></span><input id="dDip" type="number" min="0" max="20" step="1"></label></div>
+<p class="note" data-t="dDipN"></p>
+<details class="ddg" id="ddguide"><summary data-t="ddgS"></summary>
+<table class="ddt"><colgroup><col><col style="width:92px"><col style="width:64px"></colgroup><thead><tr><th data-t="ddgH1"></th><th data-t="ddgH2"></th><th></th></tr></thead><tbody>
+<tr><td data-t="ddg1"></td><td dir="ltr">±2–5°</td><td><button type="button" data-ddip="3">±3°</button></td></tr>
+<tr><td data-t="ddg2"></td><td dir="ltr">±3–5°</td><td><button type="button" data-ddip="4">±4°</button></td></tr>
+<tr><td data-t="ddg3"></td><td dir="ltr">±5–10°</td><td><button type="button" data-ddip="7">±7°</button></td></tr>
+<tr><td data-t="ddg4"></td><td dir="ltr">±10–20°</td><td><button type="button" data-ddip="12">±12°</button></td></tr>
+<tr><td data-t="ddg5"></td><td dir="ltr">&gt; ±20°</td><td><button type="button" data-ddip="20">±20°</button></td></tr>
+</tbody></table>
+<ul class="ddn"><li data-t="ddgN1"></li><li data-t="ddgN2"></li><li data-t="ddgN3"></li><li data-t="ddgN4"></li></ul>
+</details>
+<details class="ddg" id="rdbox"><summary data-t="rdS"></summary>
+<p class="note" data-t="rdN"></p>
+<textarea id="readings" rows="5" dir="ltr" placeholder="70 120&#10;68 118&#10;73 125"></textarea>
+<div id="rdout" class="note"></div>
+<div class="row"><button type="button" id="rd-use" data-t="rdUse"></button></div>
+</details>
+<details class="ddg" id="dpbox"><summary data-t="dpS"></summary>
+<label class="chk"><input type="checkbox" id="dpOn"> <span data-t="dpOn"></span></label>
+<p class="note" data-t="dpN"></p><div id="dpinfo" class="note"></div>
+<div class="row"><button type="button" data-act="g:dipRows" data-t="dpEdit"></button><button type="button" id="dp-oc" data-t="dpFromOc"></button></div>
+</details>
+<details class="ddg" id="cfbox"><summary data-t="cfS"></summary>
+<label class="chk"><input type="checkbox" id="cfOn"> <span data-t="cfOn"></span></label>
+<p class="note" data-t="cfN"></p>
+<div class="row"><label><span data-t="cfDip"></span><input id="cfDip" type="number" min="1" max="90" step="1"></label><label><span data-t="cfDd"></span><input id="cfDd" type="number" min="0" max="360" step="1"></label></div>
+<div class="row"><label><span data-t="hE"></span><input id="cfE" type="number" step="0.1" class="wide"></label><label><span data-t="hN"></span><input id="cfN" type="number" step="0.1" class="wide"></label></div>
+<div class="row"><label><span data-t="cfThrow"></span><input id="cfThrow" type="number" step="0.5"></label><label><span data-t="cfHeave"></span><input id="cfHeave" type="number" step="0.5"></label></div>
+</details>
+<details class="ddg" id="trbox"><summary data-t="trS"></summary>
+<p class="note" data-t="trN"></p>
+<div id="trlist"></div>
+<div class="row"><button type="button" id="tr-add" data-t="trAdd"></button></div>
+</details>
+<details class="ddg" id="znbox"><summary data-t="znS"></summary>
+<p class="note" data-t="znN"></p>
+<div id="znlist"></div>
+<div class="vgen"><b data-t="vgH"></b><div class="row"><label><span data-t="vgN"></span><input id="vgN" type="number" min="1" max="50" step="1" value="5"></label><label><span data-t="vgSp"></span><input id="vgSp" type="number" min="0.1" step="0.5" value="3"></label><label><span data-t="vgT"></span><input id="vgT" type="number" min="0.05" step="0.05" value="0.3"></label><label><span data-t="vgStep"></span><input id="vgStep" type="number" step="1" value="0"></label><label><span data-t="vgLen"></span><input id="vgLen" type="number" min="0" step="5" value="0"></label></div><div class="row"><button type="button" id="vg-go" data-t="vgGo"></button></div><p class="note" data-t="vgNote"></p></div>
+<div class="row"><button type="button" id="zn-add" data-t="znAdd"></button></div>
+</details>
+</section>
+
+<section class="step" id="xstep">
+<h2><span class="n">4b</span><span data-t="sXs"></span></h2>
+<label class="chk"><input type="checkbox" id="xOn"> <span data-t="xOn"></span></label>
+<p class="note" data-t="xOnN"></p>
+<div id="xsbox">
+<div class="row"><span class="seg" role="group" id="xkinds"><button type="button" id="xk-fault2" data-t="xkFault2"></button><button type="button" id="xk-shoot" data-t="xkShoot"></button><button type="button" id="xk-fold" data-t="xkFold"></button><button type="button" id="xk-pipe" data-t="xkPipe"></button></span></div>
+<p class="note" id="xknote"></p>
+<div id="xkb-shoot"><div class="row"><label><span data-t="shRake"></span><input id="shRake" type="number" min="0" max="90" step="1"></label><label><span data-t="shDS"></span><select id="shDS"><option value="n" data-t="shN"></option><option value="r" data-t="shR"></option></select></label><label><span data-t="shSS"></span><select id="shSS"><option value="d" data-t="shD"></option><option value="s" data-t="shS"></option></select></label></div><div id="joginfo" class="note"></div></div>
+<div id="xkb-fold"><div class="row"><label><span data-t="fl1Dip"></span><input id="fl1Dip" type="number" min="1" max="89" step="1"></label><label><span data-t="fl1Dd"></span><input id="fl1Dd" type="number" min="0" max="360" step="1"></label></div><div class="row"><label><span data-t="fl2Dip"></span><input id="fl2Dip" type="number" min="1" max="89" step="1"></label><label><span data-t="fl2Dd"></span><input id="fl2Dd" type="number" min="0" max="360" step="1"></label></div></div>
+<div id="xkb-pipe"><div class="row"><label><span data-t="pPlunge"></span><input id="pPlunge" type="number" min="5" max="90" step="1"></label><label><span data-t="pTrend"></span><input id="pTrend" type="number" min="0" max="360" step="1"></label></div></div>
+<div id="xkb-fault2">
+<h3 data-t="xBH"></h3>
+<div class="row"><label><span data-t="xDip"></span><input id="xDip" type="number" min="1" max="89" step="1"></label><label><span data-t="xDd"></span><input id="xDd" type="number" min="0" max="360" step="1"></label></div>
+</div>
+<div class="row"><span class="seg" role="group"><button type="button" id="xp-exp" data-t="xpExp"></button><button type="button" id="xp-pt" data-t="xpPt"></button></span></div>
+<div class="row" id="xptrow"><label><span data-t="hE"></span><input id="xE" type="number" step="0.1" class="wide"></label><label><span data-t="hN"></span><input id="xN" type="number" step="0.1" class="wide"></label><label><span data-t="xZ"></span><input id="xZ" type="number" step="0.1"></label></div>
+<h3 data-t="xLensH"></h3>
+<div class="row"><label><span data-t="xR"></span><input id="xR" type="number" min="0.5" step="0.5"></label><label><span data-t="xLen"></span><input id="xLen" type="number" min="1" step="1"></label></div>
+<h3 data-t="xDirH"></h3>
+<div class="row"><span class="seg" role="group"><button type="button" id="xa-best" data-t="xaBest"></button><button type="button" id="xa-main" data-t="xaMain"></button></span></div>
+<p class="note" data-t="xDirN"></p>
+<div id="xsinfo" class="xsinfo"></div>
+<div class="row"><button type="button" id="xs-plunge" data-t="xsPlunge"></button><button type="button" id="xs-fan" data-t="xsFan"></button></div>
+<p class="note" data-t="xsBtnN"></p>
+</div>
+</section>
+<section class="step" id="surfstep">
+<h2><span class="n">4c</span><span data-t="sSurf"></span></h2>
+<label class="chk"><input type="checkbox" id="sfOn"> <span data-t="sfOn"></span></label>
+<p class="note" data-t="sfN"></p>
+<div id="sfbox">
+<div class="row"><label class="chk"><input type="checkbox" id="sfExp"> <span data-t="sfExp"></span></label><label class="chk"><input type="checkbox" id="sfDrl"> <span data-t="sfDrl"></span></label></div>
+<div class="row"><label><span data-t="sfT"></span><input id="sfT" type="number" min="0.1" step="0.5"></label><label><span data-t="sfSide"></span><select id="sfSide"><option value="below" data-t="sfBelow"></option><option value="above" data-t="sfAbove"></option></select></label><label><span data-t="sfSm"></span><input id="sfSm" type="number" min="0" step="0.01"></label></div>
+<div class="row"><label><span data-t="sfUnc"></span><input id="sfUnc" type="number" min="0" step="0.5" placeholder="auto"></label><label><span data-t="sfGrid"></span><input id="sfGrid" type="number" min="5" step="5"></label></div>
+<div id="sfinfo" class="xsinfo"></div>
+<div class="row"><button type="button" data-act="g:cpRows" data-t="sfEdit"></button><button type="button" id="sf-grid" data-t="sfGridGo"></button></div>
+<p class="note" data-t="sfHolesN"></p>
+</div>
+</section>
+<section class="step" id="ocstep">
+<h2><span class="n">4d</span><span data-t="sOc"></span></h2>
+<p class="note" data-t="ocN"></p>
+<div class="row"><span class="seg" role="group"><button type="button" id="oc-boh" data-t="ocBoh"></button><button type="button" id="oc-toh" data-t="ocToh"></button></span></div>
+<div id="ocinfo"></div>
+<div class="row"><button type="button" data-act="g:ocRows" data-t="ocEdit"></button><button type="button" data-act="fv-stereo" data-t="ocNet"></button></div>
+</section>
+<section class="step" id="gamstep">
+<h2><span class="n">10b</span><span data-t="sGam"></span></h2>
+<p class="note" data-t="gamN"></p>
+<div class="row"><button type="button" data-act="las" data-t="miImpLas"></button></div>
+<div id="laslist"></div>
+<div class="row"><label><span data-t="gK"></span><input id="gK" type="number" min="0" step="0.01"></label><label><span data-t="gTau"></span><input id="gTau" type="number" min="0" step="0.5"></label><label><span data-t="gBg"></span><input id="gBg" type="number" min="0" step="1"></label></div>
+<h3 data-t="icH"></h3>
+<div class="row"><label><span data-t="icCut"></span><input id="icCut" type="number" min="0" step="10"></label><label><span data-t="icMin"></span><input id="icMin" type="number" min="0" step="0.1"></label><label><span data-t="icDil"></span><input id="icDil" type="number" min="0" step="0.1"></label></div>
+<div class="row"><label class="chk"><input type="checkbox" id="icLog"> <span data-t="icLog"></span></label><label class="chk"><input type="checkbox" id="icAs"> <span data-t="icAs"></span></label></div>
+<div id="lasplot"></div><div id="icinfo" class="note"></div>
+<div class="row"><button type="button" data-act="g:icpts" data-t="icEdit"></button><button type="button" id="ic-drl" data-t="icToDrl"></button></div>
+</section>
+<section class="step" id="qcstep">
+<h2><span class="n">10c</span><span data-t="sQc"></span></h2>
+<p class="note" data-t="qcN"></p>
+<div class="row"><label><span data-t="qcBlk"></span><input id="qcBlk" type="number" min="0" step="0.5"></label></div>
+<div id="qcinfo" class="note"></div>
+<div class="row"><button type="button" data-act="g:qcRows" data-t="qcEdit"></button><button type="button" data-act="fv-qc" data-t="qcCharts"></button></div>
+</section>
+<section class="step" id="st-drill">
+<h2><span class="n">5</span><span data-t="s3"></span></h2>
+<div class="big2"><button type="button" id="ty-v"><span></span></button><button type="button" id="ty-i"><span></span></button></div>
+<p class="note" id="tynote"></p>
+<div id="incbox">
+<div class="row"><label><span data-t="inc"></span><input id="inc" type="number" min="5" max="89" step="1"></label></div>
+<div class="row"><label><span data-t="holeAz"></span><span class="seg" role="group"><button type="button" id="az-hw" data-t="fromHW"></button><button type="button" id="az-fw" data-t="fromFW"></button><button type="button" id="az-c" data-t="custom"></button></span></label><label id="azl"><span data-t="azC"></span><input id="az" type="number" min="0" max="360" step="1"></label></div>
+</div>
+<div class="row"><label><span data-t="rig"></span><span class="seg" role="group"><button type="button" id="pm-slope" data-t="pmSlope"></button><button type="button" id="pm-pad" data-t="pmPad"></button><button type="button" id="pm-fix" data-t="pmFix"></button><button type="button" id="pm-dem" data-t="pmDem"></button><button type="button" id="pm-opt" data-t="pmOpt"></button></span></label></div>
+<p class="note" id="pmnote"></p>
+<div class="row" id="gbox"><label><span data-t="g"></span><input id="g" type="number" min="-45" max="45" step="1"></label></div>
+<div class="row" id="padsz"><label><span data-t="padSize"></span><input id="pad" type="number" min="5" max="60" step="1"></label></div>
+<div id="optbox">
+<div class="row"><label><span data-t="maxSlope"></span><input id="maxSlope" type="number" min="0" max="45" step="1"></label><label><span data-t="srad"></span><input id="srad" type="number" min="20" max="1500" step="10"></label><label><span data-t="shift"></span><input id="shift" type="number" min="0" max="500" step="5"></label></div>
+<div class="row" id="optInc"><label><span data-t="incMin"></span><input id="incMin" type="number" min="5" max="90" step="1"></label><label><span data-t="incMax"></span><input id="incMax" type="number" min="5" max="90" step="1"></label><label><span data-t="azDev"></span><input id="azDev" type="number" min="0" max="180" step="5"></label><label><span data-t="betaMin"></span><input id="betaMin" type="number" min="0" max="90" step="1"></label></div>
+<div class="row" id="optVert"><label><span data-t="depthTol"></span><input id="depthTol" type="number" min="0" max="50" step="0.5"></label></div>
+<div class="row"><label><span data-t="earth"></span><input id="earth" type="number" min="0" step="0.5"></label><label class="chk" id="allowFWl"><input id="allowFW" type="checkbox"><span data-t="allowFW"></span></label></div>
+<p class="note" data-t="optN"></p>
+</div>
+</section>
+
+<section class="step" id="st-holes">
+<h2><span class="n">6</span><span data-t="s4"></span></h2>
+<div class="row" id="drefrow"><label><span data-t="dref"></span><span class="seg" role="group"><button type="button" id="dr-exp" data-t="drExp"></button><button type="button" id="dr-pad" data-t="drPad"></button><button type="button" id="dr-elev" data-t="drElev"></button></span></label></div>
+<p class="note" id="s4n"></p>
+<details open id="genbox"><summary data-t="gen"></summary>
+<div class="row"><label><span data-t="from"></span><input id="gf" type="number" class="w5" min="1" step="5"></label><label><span data-t="to"></span><input id="gt" type="number" class="w5" min="1" step="5"></label><label><span data-t="step"></span><input id="gs" type="number" class="w5" min="1" step="5"></label><label id="gzl"><span data-t="hPz"></span><input id="gz" type="number" class="w5" step="0.5"></label><label><span data-t="offs"></span><input id="go" type="text" class="wide" dir="ltr"></label><button type="button" id="gb" data-t="genBtn"></button></div>
+</details>
+<div id="holes" style="margin-top:10px"></div>
+<div class="row"><button type="button" id="add" data-t="addHole"></button></div>
+</section>
+
+<section class="step" id="st-core">
+<h2><span class="n">7</span><span data-t="s5"></span></h2>
+<div class="row"><span class="seg" role="group"><button type="button" id="m-hybrid" data-t="mHyb"></button><button type="button" id="m-core" data-t="mCore"></button><button type="button" id="m-perc" data-t="mPerc"></button></span></div>
+<p class="note" id="mnote"></p>
+<div id="hybbox">
+<div class="row"><label><span data-t="margin"></span><input id="margin" type="number" min="0" step="0.5"></label></div>
+<div class="row"><label><span data-t="tail"></span><input id="tail" type="number" min="0" step="1"></label><label><span data-t="tailM"></span><span class="seg" role="group"><button type="button" id="tm-perc" data-t="perc"></button><button type="button" id="tm-core" data-t="core"></button></span></label></div>
+</div>
+<details open><summary data-t="costs"></summary>
+<div class="row"><label><span data-t="cur"></span><input id="cur" type="text" class="w5" dir="ltr"></label><label><span data-t="cPerc"></span><input id="cPerc" type="number" min="0" step="1"></label><label><span data-t="cCore"></span><input id="cCore" type="number" min="0" step="1"></label><label><span data-t="cHole"></span><input id="cHole" type="number" min="0" step="10"></label></div>
+<p class="note" data-t="costN"></p>
+</details>
+<ul class="msgs" id="imsg"></ul>
+</section>
+
+<section class="step" id="uncstep">
+<h2><span class="n">8</span><span data-t="s8"></span></h2>
+<p class="note" data-t="s8N"></p>
+<h3 class="sub" data-t="uH1"></h3>
+<div class="row"><label><span data-t="dDd"></span><input id="dDd" type="number" min="0" max="45" step="1"></label><label><span data-t="dT"></span><input id="dT" type="number" min="0" max="100" step="5"></label><label><span data-t="dXY"></span><input id="dXY" type="number" min="0" max="50" step="0.5"></label><label><span data-t="dZ"></span><input id="dZ" type="number" min="0" max="50" step="0.5"></label></div>
+<h3 class="sub" data-t="uH2"></h3>
+<div class="row"><label><span data-t="lift"></span><input id="lift" type="number" min="-10" max="10" step="0.5"></label><label><span data-t="drift"></span><input id="drift" type="number" min="-10" max="10" step="0.5"></label><label><span data-t="devR"></span><input id="devR" type="number" min="0" max="10" step="0.5"></label></div>
+<div class="row"><label class="chk"><input id="aim" type="checkbox"><span data-t="aim"></span></label></div>
+<p class="note" data-t="devN"></p>
+<h3 class="sub" data-t="uH3"></h3>
+<div class="row"><label class="chk"><input id="mc" type="checkbox"><span data-t="mcOn"></span></label><label><span data-t="mcN"></span><select id="mcN"><option value="500">500</option><option value="1000">1000</option><option value="2000">2000</option><option value="5000">5000</option></select></label><label><span data-t="mcConf"></span><select id="mcConf"><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option></select></label></div>
+<div class="row"><label class="chk"><input id="mcWin" type="checkbox"><span data-t="mcWin"></span></label></div>
+<p class="note" data-t="mcNote"></p>
+</section>
+
+<section class="step" id="fieldstep">
+<h2><span class="n">9</span><span data-t="s9"></span></h2>
+<details class="ddg" open><summary data-t="fH1"></summary>
+<div class="row"><label><span data-t="rigMax"></span><input id="rigMax" type="number" min="0" step="10"></label><label><span data-t="rigMinInc"></span><input id="rigMinInc" type="number" min="0" max="90" step="5"></label></div>
+<div class="row"><label><span data-t="ovb"></span><input id="ovb" type="number" min="0" step="1"></label><label><span data-t="cCas"></span><input id="cCas" type="number" min="0" step="1"></label><label><span data-t="water"></span><input id="water" type="number" min="0" step="5"></label></div>
+<div class="row"><label><span data-t="nqFrom"></span><input id="nqFrom" type="number" min="0" step="10"></label><label><span data-t="cCoreNQ"></span><input id="cCoreNQ" type="number" min="0" step="1"></label></div>
+<p class="note" data-t="fN1"></p>
+</details>
+<details class="ddg"><summary data-t="fH2"></summary>
+<div class="row"><label class="chk"><input id="gamma" type="checkbox"><span data-t="gamma"></span></label><label><span data-t="cGamma"></span><input id="cGamma" type="number" min="0" step="0.5"></label><label><span data-t="gCal"></span><input id="gCal" type="number" min="0" step="1"></label></div>
+<p class="note" data-t="fN2"></p>
+</details>
+<details class="ddg"><summary data-t="fH3"></summary>
+<div class="row"><label><span data-t="sCore"></span><input id="sCore" type="number" min="0" step="0.5"></label><label><span data-t="sPerc"></span><input id="sPerc" type="number" min="0" step="0.5"></label><label><span data-t="qaqc"></span><input id="qaqc" type="number" min="0" max="50" step="1"></label><label><span data-t="cAssay"></span><input id="cAssay" type="number" min="0" step="1"></label></div>
+</details>
+<details class="ddg"><summary data-t="fH4"></summary>
+<div class="row"><label><span data-t="rPerc"></span><input id="rPerc" type="number" min="0" step="5"></label><label><span data-t="rCore"></span><input id="rCore" type="number" min="0" step="1"></label><label><span data-t="shifts"></span><input id="shifts" type="number" min="1" max="3" step="1"></label><label><span data-t="move"></span><input id="move" type="number" min="0" step="0.25"></label></div>
+<div class="row"><label><span data-t="mob"></span><input id="mob" type="number" min="0" step="100"></label><label><span data-t="mobDays"></span><input id="mobDays" type="number" min="0" step="1"></label><label><span data-t="contPct"></span><input id="contPct" type="number" min="0" max="100" step="5"></label><label><span data-t="contMin"></span><input id="contMin" type="number" min="0" step="1"></label></div>
+</details>
+<details class="ddg" id="accbox"><summary data-t="fH5"></summary>
+<div class="row"><label class="chk"><input id="trk" type="checkbox"><span data-t="trk"></span></label><label><span data-t="accE"></span><input id="accE" type="number" step="1" class="wide"></label><label><span data-t="accN"></span><input id="accN" type="number" step="1" class="wide"></label><button type="button" id="acc-pick" data-t="accPick"></button></div>
+<div class="row"><label><span data-t="trkGrade"></span><input id="trkGrade" type="number" min="2" max="35" step="1"></label><label><span data-t="cTrk"></span><input id="cTrk" type="number" min="0" step="100"></label></div>
+<p class="note" id="trkinfo"></p><p class="note" data-t="fN5"></p>
+</details>
+<details class="ddg"><summary data-t="fH6"></summary>
+<div class="row"><label class="chk"><input id="flood" type="checkbox"><span data-t="flood"></span></label><label><span data-t="floodA"></span><input id="floodA" type="number" min="0.1" step="0.5"></label><label><span data-t="floodB"></span><input id="floodB" type="number" min="0" step="5"></label></div>
+<p class="note" data-t="fN6"></p>
+</details>
+</section>
+
+<section class="step" id="drillstep">
+<h2><span class="n">10</span><span data-t="s10"></span></h2>
+<p class="note" data-t="s10N"></p>
+<div id="drlist"></div>
+<div class="row"><button type="button" id="dr-add" data-t="drAdd"></button></div>
+<p class="note" data-t="svN2"></p><div class="row"><button type="button" data-act="g:svRows" data-t="svEdit"></button><button type="button" data-act="g:assays" data-t="asEdit"></button></div>
+<div id="fitout"></div>
+</section>
+</div></aside>
+<div class="vsplit" data-split="side"></div>
+<div id="center"><section id="res" aria-live="polite">
+<h2 data-t="res"></h2>
+<div class="kpis" id="kpis"></div>
+<div class="row figtabs noprint"><span class="seg" role="group"><button type="button" id="fv-sec" data-t="fvSec"></button><button type="button" id="fv-map" data-t="fvMap"></button><button type="button" id="fv-long" data-t="fvLong"></button><button type="button" id="fv-3d" data-t="fv3d"></button><button type="button" id="fv-stereo" data-t="fvStereo"></button><button type="button" id="fv-qc" data-t="fvQc"></button></span><span class="note" id="mapinfo"></span></div>
+<div class="fig" id="fig"></div>
+<div class="row maptools noprint" id="maptools">
+<label class="chk"><input type="checkbox" id="mapShade"><span data-t="mShade"></span></label>
+<label class="chk"><input type="checkbox" id="mapCont"><span data-t="mCont"></span></label>
+<label class="inl"><span data-t="mGrid"></span><select id="mapGrid"><option value="utm">UTM</option><option value="ll" data-t="mGridLL"></option><option value="off" data-t="mGridOff"></option></select></label>
+<button type="button" id="map-fit" data-t="mFit"></button><button type="button" id="map-fiti" data-t="mFitI"></button>
+</div>
+<div class="row maptools noprint" id="lstools">
+<label class="inl"><span data-t="lsGrid"></span><input id="lsGrid" type="number" class="w5" min="0" step="5"></label>
+<label class="inl"><span data-t="plunge"></span><input id="plunge" type="number" class="w5" min="0" max="90" step="5"></label>
+<label class="inl"><span data-t="plungeDir"></span><select id="plungeDir"><option value="p" data-t="pdP"></option><option value="m" data-t="pdM"></option></select></label>
+<label class="chk"><input type="checkbox" id="lsGT"> <span data-t="lsGT"></span></label>
+</div>
+<div class="row maptools noprint" id="v3tools"><label class="inl"><span data-t="v3Ex"></span><input id="v3Ex" type="number" class="w5" min="0.5" max="5" step="0.5"></label><label class="chk"><input type="checkbox" id="v3Dem"> <span data-t="v3Dem"></span></label><label class="chk"><input type="checkbox" id="v3Pl"> <span data-t="v3Pl"></span></label><button type="button" id="v3-reset" data-t="v3Reset"></button><span class="note" data-t="v3N" style="margin:0;align-self:center"></span></div>
+<div class="row maptools noprint" id="sttools"><label class="inl"><span data-t="stK"></span><input id="stK" type="number" class="w5" min="0" max="6" step="1"></label><label class="chk"><input type="checkbox" id="stDen"> <span data-t="stDen"></span></label><span id="stsets" class="note" style="margin:0"></span></div>
+<div class="row maptools noprint" id="mapexp">
+<label class="inl"><span data-t="mSize"></span><select id="expSize"><option value="a4" data-t="szA4"></option><option value="a3" data-t="szA3"></option><option value="a4p" data-t="szA4p"></option></select></label>
+<button type="button" class="pri" id="map-png" data-t="mPng"></button><button type="button" id="map-tif" data-t="mTif"></button>
+</div>
+<p class="cap" id="cap"></p>
+
+</section></div>
+<div class="vsplit" data-split="props"></div>
+<aside id="props"><div id="det"></div></aside>
+</div>
+<div class="hsplit" data-split="grid"></div>
+<section id="bottom"><div class="gbar"><span class="seg" role="tablist" id="gtabs"><button type="button" role="tab" data-gtab="holes" data-t="gt_holes"></button><button type="button" role="tab" data-gtab="trenches" data-t="gt_trenches"></button><button type="button" role="tab" data-gtab="zones2" data-t="gt_zones2"></button><button type="button" role="tab" data-gtab="drilled" data-t="gt_drilled"></button><button type="button" role="tab" data-gtab="svRows" data-t="gt_svRows"></button><button type="button" role="tab" data-gtab="assays" data-t="gt_assays"></button><button type="button" role="tab" data-gtab="ocRows" data-t="gt_ocRows"></button><button type="button" role="tab" data-gtab="qcRows" data-t="gt_qcRows"></button><button type="button" role="tab" data-gtab="cpRows" data-t="gt_cpRows"></button><button type="button" role="tab" data-gtab="dipRows" data-t="gt_dipRows"></button><button type="button" role="tab" data-gtab="icpts" data-t="gt_icpts"></button><button type="button" role="tab" data-gtab="results" data-t="gt_results"></button></span><span id="gtools"></span><button type="button" class="gtoggle" data-act="tg-grid" aria-label="toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div id="gridbox"></div><div id="resbox" hidden>
+<p class="note" data-t="tabN"></p>
+<div class="scroll"><table id="tab"></table></div>
+<ul class="msgs" id="wmsg"></ul>
+</div></section>
+<footer id="status"><span id="stmsg"></span><p class="note" style="margin-top:18px" data-t="foot"></p></footer>
+</div>
+<div class="modal" id="spdlg" hidden><div class="mbox" style="width:min(820px,100%)"><h2 data-t="spH"></h2><p class="note" data-t="spN"></p>
+<div class="row"><label><span data-t="spLenA"></span><input id="spA" type="number" min="1" step="1"></label><label><span data-t="spLenB"></span><input id="spB" type="number" min="1" step="1"></label><label><span data-t="spRot"></span><input id="spRot" type="number" min="0" max="180" step="5"></label></div>
+<div class="row"><label><span data-t="spAreaA"></span><input id="spAA" type="number" min="10" step="10"></label><label><span data-t="spAreaB"></span><input id="spAB" type="number" min="10" step="10"></label><label style="flex:1"><span data-t="spList"></span><input id="spList" type="text" dir="ltr" style="width:100%"></label></div>
+<div id="spout"></div><div class="row"><button type="button" class="pri" id="sp-run" data-t="spRun"></button><button type="button" data-close="spdlg" data-t="close"></button></div></div></div>
+<div class="modal" id="nhdlg" hidden><div class="mbox" style="width:min(760px,100%)"><h2 data-t="nhH"></h2><p class="note" data-t="nhN"></p><div id="nhout"></div><div class="row"><button type="button" data-close="nhdlg" data-t="close"></button></div></div></div>
+<div class="modal" id="fielddlg" hidden><div class="mbox" style="width:min(560px,100%)"><h2 data-t="fdH"></h2><p class="note" data-t="fdN"></p><div class="row"><label style="flex:1"><span data-t="thHole"></span><select id="fd-hole" style="width:100%"></select></label></div><div id="fdout" class="fdout"></div><div class="row"><button type="button" class="pri" id="fd-rec" data-t="fdRec"></button><button type="button" data-close="fielddlg" data-t="close"></button></div></div></div>
+<input type="file" id="las-file" accept=".las,.LAS,.txt" multiple hidden>
+<div class="modal" id="mthdlg" hidden><div class="mbox" style="width:min(900px,100%)">
+<h2 data-t="mth"></h2>
+<div class="eqs" id="eqs"></div>
+<p class="note" data-t="mthN"></p>
+<div class="row"><button type="button" data-close="mthdlg" data-t="close"></button></div></div></div>
+<div class="modal" id="newdlg" hidden><div class="mbox" style="width:min(640px,100%)"><h2 data-t="npH"></h2><p class="note" data-t="npN"></p><div id="npform"></div><div class="row"><button type="button" class="pri" id="np-ok" data-t="npOk"></button><button type="button" id="np-save" data-t="npSave"></button><button type="button" data-close="newdlg" data-t="gcpNo"></button></div></div></div>
+<div class="modal" id="impdlg" hidden><div class="mbox" style="width:min(1100px,100%)"><h2 data-t="ipH"></h2><div id="ipform"></div><div id="ipprev" class="scroll"></div><p class="note" id="ipmsg"></p><div class="row"><button type="button" class="pri" id="ip-ok" data-t="ipOk"></button><button type="button" data-close="impdlg" data-t="gcpNo"></button></div></div></div>
+<div class="modal" id="recdlg" hidden><div class="mbox" style="width:min(720px,100%)"><h2 data-t="miRecent"></h2><div id="reclist"></div><div class="row"><button type="button" data-close="recdlg" data-t="close"></button></div></div></div>
+<div class="modal" id="sadlg" hidden><div class="mbox" style="width:min(480px,100%)"><h2 data-t="miSaveAs"></h2><label><span data-t="saName"></span><input id="saname" type="text" dir="auto" style="width:100%"></label><div class="row"><button type="button" class="pri" id="sa-ok" data-t="miSave"></button><button type="button" data-close="sadlg" data-t="gcpNo"></button></div></div></div>
+<div class="modal" id="aboutdlg" hidden><div class="mbox" style="width:min(560px,100%)"><h2>Drill Hole Planner 2.6</h2><p class="lead" data-t="lead"></p><p class="note" data-t="aboutN"></p><div class="row"><button type="button" data-close="aboutdlg" data-t="close"></button></div></div></div>
+<input type="file" id="ip-file" hidden accept=".csv,.txt,.tsv,.xlsx,.dat,.prn">
+<div class="toast" id="toast"></div>
+<div class="modal" id="gcp" hidden><div class="mbox">
+<h2 data-t="gcpH"></h2><p class="note" data-t="gcpN"></p>
+<div class="gcpwrap"><div class="gcpimg"><canvas id="gcpcv"></canvas></div>
+<div class="gcpside"><label><span data-t="gcpCrs"></span><select id="gcpCrs"><option value="utm" data-t="crsUtm"></option><option value="geo" data-t="crsGeo"></option><option value="22992">Egypt 1907 / Red Belt</option><option value="22993">Egypt 1907 / Purple Belt</option><option value="22994">Egypt 1907 / Extended Purple Belt</option><option value="22991">Egypt 1907 / Blue Belt</option></select></label>
+<div id="gcplist"></div><p class="note" id="gcprms"></p>
+<div class="row"><button type="button" class="pri" id="gcp-ok" data-t="gcpOk"></button><button type="button" id="gcp-no" data-t="gcpNo"></button></div></div></div>
+</div></div>
+<script>/*CORE*/</script>
+<script>/*XLSX*/</script>
+<script>/*DEM*/</script>
+<script>/*TERRAIN*/</script>
+<script>/*IMAGERY*/</script>
+<script>/*PLUS*/</script>
+<script>/*STRUCT*/</script>
+<script>/*UI*/</script>
+</body>
+</html>

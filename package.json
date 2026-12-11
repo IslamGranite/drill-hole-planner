@@ -1,11 +1,11 @@
 {
   "name": "drill-hole-planner",
-  "version": "2.0.0",
-  "description": "Offline planning of vertical or inclined exploration drill holes from trench exposures, with a percussion + core window, costs and Excel export",
+  "version": "2.6.0",
+  "description": "Offline planning of vertical or inclined exploration drill holes from trench exposures, with a menu-driven workspace, Excel/CSV/DXF import, DEM best-pad search, a percussion + core window, satellite images and geological maps, costs, and Excel, KML, GPX, PNG, GeoTIFF and mining-software export",
   "license": "MIT",
   "author": "Islam Azab (https://orcid.org/0000-0002-9570-7652)",
   "scripts": {
-    "test": "node tests/test.js",
+    "test": "node tests/test.js && node tests/test_terrain.js && node tests/test_dem.js tests/data && node tests/test_imagery.js tests/imgdata && node tests/test_plus.js tests/plusdata && node tests/test_io.js tests/iodata && node tests/test_xs.js && node tests/test_struct.js && node tests/test_core26.js",
     "build": "node build.js",
     "desktop": "node build.js && node desktop/pack.mjs win32",
     "paper": "cd paper && node analysis.js"

@@ -1,0 +1,9 @@
+{
+  "name": "drill-hole-planner",
+  "productName": "Drill Hole Planner",
+  "version": "2.6.0",
+  "description": "Offline drill-hole planning from trench exposures: vertical or inclined holes, percussion plus core window, costs, Excel export",
+  "main": "main.js",
+  "author": "Islam Hassan Azab",
+  "license": "UNLICENSED"
+}
