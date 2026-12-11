@@ -67,14 +67,27 @@ function strikeModel(tr, ddMain) {
 
 /* ---------- curved holes (constant build and turn rates; minimum curvature) ---------- */
 const dirV = (az, inc) => [Math.sin(az * R) * Math.cos(inc * R), Math.cos(az * R) * Math.cos(inc * R), -Math.sin(inc * R)];
-function mincurv(C, st) { // st: [{s, az, inc}] sorted by s -> stations with x,y,z
-  const out = [{ s: st[0].s, az: st[0].az, inc: st[0].inc, p: C.slice() }];
+function mincurv(C, st) { // st: [{s, az, inc}] sorted by s -> stations with x,y,z and unit tangent u
+  const out = [{ s: st[0].s, az: st[0].az, inc: st[0].inc, p: C.slice(), u: dirV(st[0].az, st[0].inc) }];
   for (let i = 1; i < st.length; i++) {
     const a = st[i - 1], b = st[i], ds = b.s - a.s, u1 = dirV(a.az, a.inc), u2 = dirV(b.az, b.inc), c = Math.max(-1, Math.min(1, dot(u1, u2))), dl = Math.acos(c), rf = dl > 1e-9 ? 2 / dl * Math.tan(dl / 2) : 1;
-    const p = out[i - 1].p.map((v, k) => v + ds / 2 * (u1[k] + u2[k]) * rf); out.push({ s: b.s, az: b.az, inc: b.inc, p });
+    const p = out[i - 1].p.map((v, k) => v + ds / 2 * (u1[k] + u2[k]) * rf); out.push({ s: b.s, az: b.az, inc: b.inc, p, u: u2 });
   }
   return out;
 }
+/* position and unit tangent at distance f along the minimum-curvature arc of one segment (a -> b).
+   The segment is a circular arc of constant curvature in the plane of u1 and u2 (or a straight line),
+   so the tangent is the spherical interpolation of u1 and u2 and the position follows the same
+   balanced-tangent formula over the partial arc. */
+function arcAt(a, b, f) {
+  const u1 = a.u || dirV(a.az, a.inc), u2 = b.u || dirV(b.az, b.inc), ds = b.s - a.s, t = Math.max(0, Math.min(ds, f));
+  const c = Math.max(-1, Math.min(1, dot(u1, u2))), dl = Math.acos(c);
+  if (dl < 1e-9 || ds <= 0) return { p: a.p.map((v, k) => v + t * u1[k]), u: u1.slice() };
+  const th = dl * t / ds, sd = Math.sin(dl), w1 = Math.sin(dl - th) / sd, w2 = Math.sin(th) / sd;
+  const ut = [w1 * u1[0] + w2 * u2[0], w1 * u1[1] + w2 * u2[1], w1 * u1[2] + w2 * u2[2]], rf = th > 1e-9 ? 2 / th * Math.tan(th / 2) : 1;
+  return { p: a.p.map((v, k) => v + t / 2 * (u1[k] + ut[k]) * rf), u: ut };
+}
+function segIndex(P, s) { let lo = 1, hi = P.length - 1; if (s <= P[0].s) return 1; if (s >= P[hi].s) return hi; while (lo < hi) { const m = (lo + hi) >> 1; if (P[m].s < s) lo = m + 1; else hi = m; } return lo; }
 // lift: change of inclination, degrees per 100 m (+ = the hole flattens); drift: azimuth change, degrees per 100 m (+ clockwise)
 function curvedPath(C, az0, inc0, lift, drift, L, step = 3) {
   const st = []; for (let s = 0; ; s = Math.min(L, s + step)) { st.push({ s, az: az0 + drift * s / 100, inc: Math.max(0.5, Math.min(90, inc0 - lift * s / 100)) }); if (s >= L) break; }
@@ -86,11 +99,24 @@ function surveyPath(C, survey, L) { // survey [{d, az, inc}] -> stations, extend
   const last = st[st.length - 1]; if (L > last.s) st.push({ s: L, az: last.az, inc: last.inc });
   return mincurv(C, st);
 }
-const pathAt = (P, s) => { for (let i = 1; i < P.length; i++) if (s <= P[i].s || i === P.length - 1) { const a = P[i - 1], b = P[i], f = (s - a.s) / Math.max(1e-9, b.s - a.s); return a.p.map((v, k) => v + (b.p[k] - v) * f); } return P[0].p; };
-// first crossing of n·X = c along the path -> s (NaN if none)
+// point at measured depth s, on the arc between stations (beyond the last station: straight on)
+function pathAt(P, s) {
+  if (P.length < 2) return P[0].p.slice();
+  const i = segIndex(P, s), a = P[i - 1], b = P[i];
+  if (s > b.s) { const u = b.u || dirV(b.az, b.inc); return b.p.map((v, k) => v + (s - b.s) * u[k]); }
+  if (s < a.s) { const u = a.u || dirV(a.az, a.inc); return a.p.map((v, k) => v + (s - a.s) * u[k]); }
+  return arcAt(a, b, s - a.s).p;
+}
+function pathDir(P, s) { if (P.length < 2) return (P[0].u || dirV(P[0].az, P[0].inc)).slice(); const i = segIndex(P, s), a = P[i - 1], b = P[i]; if (s >= b.s) return (b.u || dirV(b.az, b.inc)).slice(); if (s <= a.s) return (a.u || dirV(a.az, a.inc)).slice(); return arcAt(a, b, s - a.s).u; }
+// first crossing of n·X = c along the path -> s (NaN if none); the crossing is solved on the arc, not on its chord
 function pathHit(P, n, c) {
+  const f = s => dot(n, pathAt(P, s)) - c;
   let f0 = dot(n, P[0].p) - c;
-  for (let i = 1; i < P.length; i++) { const f1 = dot(n, P[i].p) - c; if (f0 === 0) return P[i - 1].s; if (f0 * f1 <= 0 && f0 !== f1) return P[i - 1].s + (P[i].s - P[i - 1].s) * f0 / (f0 - f1); f0 = f1; }
+  for (let i = 1; i < P.length; i++) {
+    const f1 = dot(n, P[i].p) - c; if (f0 === 0) return P[i - 1].s;
+    if (f0 * f1 <= 0 && f0 !== f1) { let a = P[i - 1].s, b = P[i].s, fa = f0; for (let it = 0; it < 60 && b - a > 1e-7; it++) { const m = (a + b) / 2, fm = f(m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } } return (a + b) / 2; }
+    f0 = f1;
+  }
   return NaN;
 }
 /* aim a curving hole so that it still pierces the hanging-wall contact at the target: adjust the collar azimuth and inclination */
@@ -110,7 +136,7 @@ function aimCurved(C, T, n, az0, inc0, lift, drift, L) {
 }
 
 /* core windows along a curved path (local structure frame, as dhcore.plan but with the hole following path) */
-function tangentAt(P, s) { const a = pathAt(P, Math.max(0, s - 0.25)), b = pathAt(P, s + 0.25), l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l]; }
+function tangentAt(P, s) { return pathDir(P, s); }
 function windowsOnPath(P, r, path) {
   const zones = [{ o: 0, t: P.t, main: true }].concat((P.zones || []).filter(z => Number.isFinite(+z.o) && +z.t > 0).map((z, k) => ({ o: +z.o, t: +z.t, k: k + 1, name: z.name || '' })));
   const dips = [P.dip]; if (P.dDip > 0) dips.push(Math.max(1, P.dip - P.dDip), Math.min(89.5, P.dip + P.dDip));
@@ -132,18 +158,27 @@ function windowsOnPath(P, r, path) {
   return { wins, hits, entry, exit, beta, haloInL: (haloIn || 0) / nhMain, haloOutL: (haloOut || 0) / nhMain };
 }
 
-/* ---------- Monte Carlo: probability of intersection and the core window that covers a chosen probability ----------
+/* ---------- Monte Carlo: probabilities of intersection and the core window that covers a chosen probability ----------
    d: {C, az, inc, vertical, lift, drift, eoh, coreFrom, coreTo, windows}  (design; az/inc at the collar)
    s: {dip, dd, t, haloIn, haloOut, zones}  (nominal structure, local frame; zones as in dhcore)
-   u: {sDip, sDD, sT (fraction), sXY, sZ, sDev (deg/100 m)}  standard deviations; n runs; conf (e.g. 0.9) */
+   u: {sDip, sDD, sT (fraction), sXY, sZ, sDev (deg/100 m)}  standard deviations; n runs; conf (e.g. 0.9)
+   Each run draws the structure, the collar and the deviation, drills the hole to an extended length and records where it meets
+   the two contacts. The probabilities are separate, and each is defined against the planned end of hole (EOH):
+     pContact  – the first contact is reached before the EOH;
+     pThrough  – the whole zone (both contacts) is crossed before the EOH;
+     pInWindow – the zone and both haloes lie inside the planned core window(s) and before the EOH;
+     pExtended – the zone is crossed somewhere on the extended path (diagnostic only: says whether deepening would help).
+   pHit is kept as an alias of pThrough. The pierce-point scatter is summarised by the covariance of its strike and dip
+   offsets: the ellipse axes and orientation come from its eigenvectors, and its empirical coverage is reported. */
 function monteCarlo(d, s, u, o = {}) {
   const N = o.n || 1000, rnd = rng(o.seed || 1), g = gauss(rnd), conf = o.conf || 0.9, lo = (1 - conf) / 2, hi = 1 - lo;
   const L = Math.max(d.eoh * 1.5, d.eoh + 30), ents = [], exits = [], wl = [], wh = [], su = [], sv = [], sh = [];
-  let hitN = 0, inWin = 0, reach = 0;
+  let ext = 0, inWin = 0, through = 0, contact = 0;
   const sk = [-Math.cos(s.dd * R), Math.sin(s.dd * R), 0];
   const nNom = DH.normal(s.dip, s.dd), dipV = [Math.sin(s.dd * R) * Math.cos(s.dip * R), Math.cos(s.dd * R) * Math.cos(s.dip * R), -Math.sin(s.dip * R)];
   const P0 = d.vertical ? curvedPath(d.C, 0, 90, 0, 0, L, 5) : curvedPath(d.C, d.az, d.inc, d.lift || 0, d.drift || 0, L, 3);
   const sNom = pathHit(P0, nNom, 0), pierce0 = Number.isFinite(sNom) ? pathAt(P0, sNom) : null;
+  const W = d.windows || [[d.coreFrom, d.coreTo]];
   for (let k = 0; k < N; k++) {
     const dip = Math.max(1, Math.min(89.9, s.dip + g() * (u.sDip || 0))), dd = s.dd + g() * (u.sDD || 0), t = Math.max(0.01, s.t * (1 + g() * (u.sT || 0)));
     const C = [d.C[0] + g() * (u.sXY || 0), d.C[1] + g() * (u.sXY || 0), d.C[2] + g() * (u.sZ || 0)];
@@ -152,19 +187,63 @@ function monteCarlo(d, s, u, o = {}) {
     if (d.vertical) { const tilt = Math.abs(g() * (u.sDev || 0)), az = rnd() * 360; P = curvedPath(C, az, 90, tilt, 0, L, 5); }
     else P = curvedPath(C, d.az, d.inc, lift, drift, L, 3);
     const n = DH.normal(dip, dd), s1 = pathHit(P, n, 0), s2 = pathHit(P, n, -t);
+    const e1 = [s1, s2].filter(v => v > 0); if (e1.length && Math.min(...e1) <= d.eoh) contact++;
     if (!(s1 > 0 && s2 > 0)) continue;
-    const e = Math.min(s1, s2), x = Math.max(s1, s2), q1 = pathAt(P, e), q2 = pathAt(P, e + 0.5), ql = Math.hypot(q2[0] - q1[0], q2[1] - q1[1], q2[2] - q1[2]) || 1;
-    const beta = Math.max(0.05, Math.abs(dot(n, [(q2[0] - q1[0]) / ql, (q2[1] - q1[1]) / ql, (q2[2] - q1[2]) / ql])));
+    const e = Math.min(s1, s2), x = Math.max(s1, s2);
+    const beta = Math.max(0.05, Math.abs(dot(n, pathDir(P, e))));
     const a = e - (s.haloIn || 0) / beta, b = x + (s.haloOut || 0) / beta;
-    hitN++; ents.push(e); exits.push(x); wl.push(a); wh.push(b);
-    if (x <= d.eoh) reach++;
-    if ((d.windows || [[d.coreFrom, d.coreTo]]).some(w => a >= w[0] - 1e-9 && b <= w[1] + 1e-9)) inWin++;
-    if (pierce0) { const q = pathAt(P, s1 < s2 ? s1 : s2); const dv = [q[0] - pierce0[0], q[1] - pierce0[1], q[2] - pierce0[2]]; su.push(dot(dv, sk)); sv.push(dot(dv, dipV)); sh.push(q[2] - pierce0[2]); }
+    ext++; ents.push(e); exits.push(x); wl.push(a); wh.push(b);
+    if (x <= d.eoh) through++;
+    if (b <= d.eoh + 1e-9 && W.some(w => a >= w[0] - 1e-9 && b <= w[1] + 1e-9)) inWin++;
+    if (pierce0) { const q = pathAt(P, e); const dv = [q[0] - pierce0[0], q[1] - pierce0[1], q[2] - pierce0[2]]; su.push(dot(dv, sk)); sv.push(dot(dv, dipV)); sh.push(q[2] - pierce0[2]); }
   }
-  const sd = a => { if (a.length < 2) return 0; const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / (a.length - 1)); };
-  const k90 = Math.sqrt(-2 * Math.log(1 - conf));   // radius factor of a 2-D normal for probability conf
-  return { n: N, pHit: hitN / N, pReach: reach / N, pInWindow: inWin / N, winLo: quant(wl, lo), winHi: quant(wh, hi), entryLo: quant(ents, lo), exitHi: quant(exits, hi),
-    exit95: quant(exits, 0.95), sdStrike: sd(su), sdDip: sd(sv), ellA: k90 * sd(su), ellB: k90 * sd(sv), scatter: su.slice(0, 300).map((x, i) => [x, sv[i], sh[i]]), pierce0, conf };
+  const ell = scatterEllipse(su, sv, conf);
+  return { n: N, pHit: through / N, pThrough: through / N, pContact: contact / N, pExtended: ext / N, pReach: through / N, pInWindow: inWin / N,
+    winLo: quant(wl, lo), winHi: quant(wh, hi), entryLo: quant(ents, lo), exitHi: quant(exits, hi), exit95: quant(exits, 0.95),
+    sdStrike: ell.sdU, sdDip: ell.sdV, ellA: ell.a, ellB: ell.b, ellAng: ell.ang, ellCov: ell.cov, ellAxisA: ell.axA, ellAxisB: ell.axB,
+    scatter: su.slice(0, 300).map((x, i) => [x, sv[i], sh[i]]), pierce0, conf,
+    // coverage of any window by the simulated zone-plus-halo intervals (to re-check a window after it has been changed)
+    coverage: (wins, eoh = d.eoh) => N ? wl.reduce((c, aa, i) => c + ((wh[i] <= eoh + 1e-9 && wins.some(w => aa >= w[0] - 1e-9 && wh[i] <= w[1] + 1e-9)) ? 1 : 0), 0) / N : NaN };
+}
+/* lens targets for one hole or a fan of holes, with one geological realization shared by all the holes of a trial.
+   P: structure with P.xs; holes: [{C, az, inc, eoh, pad}] (grid azimuth, inclination below horizontal, collar in the local frame;
+   holes with the same pad id share the collar survey error). o: {n, seed, r, len, D, sLens, dDip, dDd, dXY, dZ, lift, drift, sDev}.
+   Per trial: both faults and the lens centre are drawn once; each pad's collar error is drawn once; each hole then gets its own
+   deviation (lift and drift ± sDev, 1 sd, °/100 m) and is followed along its curved path. A hole hits if it passes through the
+   lens (|along-line offset| ≤ len/2 and distance to the line ≤ r). Rejected realizations (faults too close to parallel) count as
+   misses. Returns per-hole p, the chance that at least one hole of the fan hits (pAny), and the count of rejected trials. */
+function lensFanMC(P, holes, o = {}) {
+  const N = o.n || 1000, { gauss } = DH.xsRng(o.seed || 12345), sd = v => (+v || 0) / 2, r = +o.r || 4, len = +o.len > 0 ? +o.len : 20;
+  const hitK = holes.map(() => 0), dK = holes.map(() => []); let any = 0, rej = 0;
+  for (let k = 0; k < N; k++) {
+    const X = DH.xsRealize(P, o, gauss); if (X.err) { rej++; continue; }
+    const a0 = o.D / Math.sin(X.plunge * R) + gauss() * (+o.sLens || 0), padErr = new Map();
+    let anyHit = false;
+    holes.forEach((h, j) => {
+      const key = h.pad == null ? 'h' + j : 'p' + h.pad;
+      if (!padErr.has(key)) padErr.set(key, [gauss() * sd(o.dXY), gauss() * sd(o.dXY), gauss() * sd(o.dZ)]);
+      const e = padErr.get(key), C = [h.C[0] + e[0], h.C[1] + e[1], h.C[2] + e[2]];
+      const lift = (+o.lift || 0) + gauss() * (+o.sDev || 0), drift = (+o.drift || 0) + gauss() * (+o.sDev || 0);
+      const path = curvedPath(C, h.az, h.inc, lift, drift, h.eoh, 2), pts = [], ds = Math.min(0.25, r / 4);
+      for (let s2 = 0; s2 <= h.eoh + 1e-9; s2 += ds) pts.push(pathAt(path, s2));
+      const lh = DH.lensHit(X, a0, len, r, pts); dK[j].push(lh.dMin); if (lh.hit) { hitK[j]++; anyHit = true; }
+    });
+    if (anyHit) any++;
+  }
+  const q = (a, p) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))] : NaN; };
+  return { n: N, rejected: rej, pAny: any / N, holes: holes.map((h, j) => ({ p: hitK[j] / N, d50: q(dK[j], 0.5), d90: q(dK[j], 0.9) })) };
+}
+/* covariance ellipse of 2-D offsets (u = along strike, v = down dip) for probability conf: semi-axes along the eigenvectors,
+   radius factor of a bivariate normal, sqrt(-2 ln(1 - conf)); cov = fraction of the simulated points actually inside it */
+function scatterEllipse(us, vs, conf) {
+  const n = us.length; if (n < 3) return { a: 0, b: 0, ang: 0, cov: NaN, sdU: 0, sdV: 0, axA: [1, 0], axB: [0, 1] };
+  const mu = us.reduce((x, y) => x + y, 0) / n, mv = vs.reduce((x, y) => x + y, 0) / n;
+  let cuu = 0, cvv = 0, cuv = 0; for (let i = 0; i < n; i++) { const a = us[i] - mu, b = vs[i] - mv; cuu += a * a; cvv += b * b; cuv += a * b; }
+  cuu /= n - 1; cvv /= n - 1; cuv /= n - 1;
+  const tr = cuu + cvv, det = cuu * cvv - cuv * cuv, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det)), l1 = tr / 2 + disc, l2 = Math.max(0, tr / 2 - disc);
+  const ang = 0.5 * Math.atan2(2 * cuv, cuu - cvv), axA = [Math.cos(ang), Math.sin(ang)], axB = [-Math.sin(ang), Math.cos(ang)], k = Math.sqrt(-2 * Math.log(1 - conf));
+  let inside = 0; for (let i = 0; i < n; i++) { const a = us[i] - mu, b = vs[i] - mv, pa = a * axA[0] + b * axA[1], pb = a * axB[0] + b * axB[1]; if ((l1 > 0 ? pa * pa / l1 : 0) + (l2 > 0 ? pb * pb / l2 : 0) <= k * k) inside++; }
+  return { a: k * Math.sqrt(l1), b: k * Math.sqrt(l2), ang: ang / R, cov: inside / n, sdU: Math.sqrt(cuu), sdV: Math.sqrt(cvv), axA, axB };
 }
 
 /* ---------- drainage: priority-flood filling, D8 flow accumulation, distance to channels ---------- */
@@ -404,7 +483,7 @@ function dxf(entities) { // entities: [{layer, pts: [[x,y,z],...], text?}] -> DX
   L.push('0', 'ENDSEC', '0', 'EOF'); return L.join('\r\n') + '\r\n';
 }
 
-const api = { rng, gauss, hash, quant, fisherMean, fitPlane, strikeModel, dirV, mincurv, curvedPath, surveyPath, pathAt, pathHit, aimCurved, windowsOnPath, tangentAt, monteCarlo,
+const api = { rng, gauss, hash, quant, fisherMean, fitPlane, strikeModel, dirV, mincurv, arcAt, curvedPath, surveyPath, pathAt, pathDir, pathHit, aimCurved, windowsOnPath, tangentAt, monteCarlo, scatterEllipse, lensFanMC,
   drainage, tracks, inRing, inPolygon, fromGeoJSON, fromKML, readSHP, readDBF, fromCSV, parseDelimited, num, readXLSX, readDXF, holeExtras, stationsFor, dxf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PLUS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

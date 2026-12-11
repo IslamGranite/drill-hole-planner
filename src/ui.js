@@ -243,8 +243,8 @@ vRole: ['Use', 'الاستخدام'], vr_info: ['Information', 'للعرض'], vr
 fvLong: ['Long section', 'مقطع طولي'], lsGrid: ['Pierce spacing (m)', 'تباعد نقاط الاختراق (م)'], plunge: ['Ore-shoot rake (°)', 'زاوية ميل الجسم الخام (rake)'], plungeDir: ['towards', 'نحو'], pdP: ['right', 'اليمين'], pdM: ['left', 'اليسار'],
 lsPlunge: ['rake {r}°', 'rake {r}°'], capLong: ['Long section: vertical projection on the plane of the structure, seen from the hanging wall (left {a}°, right {b}°). Yellow: outcrop of the hanging-wall contact; circles: planned pierce points; blue diamonds: intercepts of drilled holes; squares: trenches.', 'مقطع طولي: إسقاط رأسي على مستوى النطاق كما يُرى من جهة الحائط المعلق (اليسار {a}°، اليمين {b}°). الأصفر: مكشف حد الحائط المعلق؛ الدوائر: نقاط الاختراق المخططة؛ المعينات الزرقاء: تقاطعات الآبار المحفورة؛ المربعات: الخنادق.'],
 capLongGrid: [' Grid: {g} m along strike and down dip.', ' الشبكة: {g} م على امتداد المضرب وعلى اتجاه الميل.'], capLongMc: [' Dashed ellipses: {c}% scatter of the pierce point.', ' القطع الناقص المتقطع: تشتت نقطة الاختراق باحتمال {c}%.'],
-mcH: ['Probability', 'الاحتمالات'], mcHit: ['cuts the zone before the end of hole', 'يقطع النطاق قبل نهاية البئر'], mcWinP: ['zone and halo inside the core window', 'النطاق والهالة داخل نافذة اللب'], mcWinP2: ['core window sized for this probability', 'نافذة اللب محسوبة لهذا الاحتمال'],
-mcEll: ['{c}% pierce scatter (strike / dip)', 'تشتت الاختراق {c}% (مضرب / ميل)'], mcWinR: ['{c}% core window', 'نافذة اللب {c}%'],
+mcH: ['Probability', 'الاحتمالات'], mcHit: ['cuts the zone before the end of hole', 'يقطع النطاق قبل نهاية البئر'], mcWinP: ['zone and halo inside the core window', 'النطاق والهالة داخل نافذة اللب'], mcWinP2: ['zone and halo inside the core window sized from the simulation (achieved)', 'النطاق والهالة داخل نافذة اللب المحسوبة من المحاكاة (المتحقق)'], mcCont: ['first contact reached before the end of hole', 'بلوغ أول تماس قبل نهاية البئر'], mcExt: ['zone crossed if the hole were deepened ({d} m)', 'يُقطع النطاق لو مُدّ البئر ({d} م)'],
+mcEll: ['{c}% pierce ellipse, semi-axes (covers {k}% of runs)', 'قطع ناقص للاختراق {c}%، نصفا المحورين (يغطي {k}% من المحاكاة)'], mcWinR: ['{c}% core window', 'نافذة اللب {c}%'],
 devAimed: ['Curved hole: collar set to {a}° / −{i}° so that with a lift of {l}° and drift of {d}° per 100 m it reaches the target.', 'بئر منحنٍ: ضُبطت الفوهة على {a}° / −{i}° ليصل إلى الهدف مع تغير ميل {l}° وانحراف سمت {d}° لكل 100 م.'],
 devOn: ['Curved hole from {a}° / −{i}°, lift {l}° and drift {d}° per 100 m (not aimed).', 'بئر منحنٍ من {a}° / −{i}°، تغير ميل {l}° وانحراف سمت {d}° لكل 100 م (دون توجيه).'],
 znHits: ['Zones:', 'النطاقات:'], znMain: ['main', 'الرئيسي'], znMissed: ['not reached', 'لا يُصاب'],
@@ -275,7 +275,7 @@ waterPerc: ['Percussion continues {d} m (vertical) below the water table: wet sa
 floodPad: ['The pad is {d} m from a drainage channel draining {a} ha: flash-flood risk.', 'المنصة على بعد {d} م من مجرى يصرّف {a} هكتار: خطر سيول.'],
 licOut: ['The collar is outside the licence boundary.', 'الفوهة خارج حدود الترخيص.'], exclIn: ['The collar is inside an exclusion zone.', 'الفوهة داخل منطقة محظورة.'],
 trkNo: ['No track within a grade of {g}° reaches this pad from the access point.', 'لا يصل طريق بانحدار ≤ {g}° من نقطة الوصول إلى هذه المنصة.'], trkErr: ['Set the access point inside the DEM.', 'حدد نقطة الوصول داخل نموذج الارتفاعات.'], trkInfo: ['New tracks {k} km reach {n} of {m} pads.', 'طرق جديدة {k} كم تصل إلى {n} من {m} منصات.'],
-zoneMiss: ['Parallel zone not reached by this hole: {z}.', 'نطاق موازٍ لا يصيبه هذا البئر: {z}.'], ore2: ['Parallel zone', 'نطاق موازٍ']
+dipPar: ['Within the dip range (±{d}°) the hole becomes parallel to the zone: no core window covers every dip. Reduce the uncertainty with a pilot hole or change the hole direction.', 'ضمن مدى الميل (±{d}°) يصبح البئر موازيًا للنطاق: لا توجد نافذة لبّية تغطي كل الميول. قلّل عدم اليقين ببئر استطلاعي أو غيّر اتجاه البئر.'], dipPast: ['Within the dip range (±{d}°) the contact passes the collar: for some dips the hole starts beyond the zone. Move the collar or reduce the uncertainty.', 'ضمن مدى الميل (±{d}°) يمر التماس بالفوهة: لبعض الميول يبدأ البئر بعد النطاق. انقل الفوهة أو قلّل عدم اليقين.'], zoneMiss: ['Parallel zone not reached by this hole: {z}.', 'نطاق موازٍ لا يصيبه هذا البئر: {z}.'], ore2: ['Parallel zone', 'نطاق موازٍ']
 });
 Object.assign(TX, {
 mFile: ['File', 'ملف'], mImport: ['Import', 'استيراد'], mExport: ['Export', 'تصدير'], mData: ['Data', 'البيانات'], mPlan: ['Planning', 'التخطيط'], mAnal: ['Analysis', 'التحليل'], mView: ['View', 'عرض'], mHelp: ['Help', 'مساعدة'],
@@ -340,7 +340,7 @@ xsLow: ['Only {p}% of the simulations pass within the lens (90% within {d} m): a
 xsLab: ['intersection line {p}°', 'خط التقاطع {p}°'], xsName: ['intersection line', 'خط التقاطع'],
 xdAng: ['Angles: line · main fault · second fault', 'الزوايا: الخط · الفالق الرئيسي · الفالق الثاني'], xdAngN: ['aim for ≥ 60° · 45° · 30°', 'المستهدف ≥ 60° · 45° · 30°'],
 xdDist: ['Closest approach to the line', 'أقرب مسافة إلى الخط'], xdAt: ['at {s} m down the hole', 'عند {s} م على البئر'], xdLens: ['inside the lens (r = {r} m) {a} – {b} m', 'داخل العدسة (r = {r} م) من {a} إلى {b} م'],
-xdP: ['Chance of passing through the lens', 'احتمال المرور بالعدسة'], xdPN: ['90% of simulated lines lie within {d} m of the hole', '90% من الخطوط المحاكاة ضمن {d} م من البئر'],
+xdP: ['Chance of passing through the lens', 'احتمال المرور بالعدسة'], xdPN: ['lens {r} m × {l} m on the line at the target depth; 90% of runs within {d} m of the lens; rejected realizations {k}', 'عدسة {r} م × {l} م على الخط عند عمق الهدف؛ 90% من المحاكاة ضمن {d} م من العدسة؛ محاكاة مرفوضة {k}'],
 thGam: ['To line (°)', 'مع الخط (°)'], thDl: ['From line (m)', 'عن الخط (م)'], thPlens: ['P(lens)', 'احتمال العدسة'],
 xsPar1: ['Main fault: dip, dip direction', 'الفالق الرئيسي: الميل، اتجاه الميل'], xsPar2: ['Second fault: dip, dip direction', 'الفالق الثاني: الميل، اتجاه الميل'], xsPlg: ['Intersection line: plunge, trend', 'خط التقاطع: الانغماس، الاتجاه'],
 xsRake: ['Pitch in the main fault (° from strike)', 'الانحراف في الفالق الرئيسي (° من المضرب)'], xsDih: ['Angle between the faults (°)', 'الزاوية بين الفالقين (°)'], xsPs: ['Line at the exposure level: E, N, elevation', 'الخط عند منسوب المكشف: E، N، المنسوب'],
@@ -417,10 +417,10 @@ gamN: ['Import down-hole gamma logs (LAS 2.0): the count rate is corrected for d
 gK: ['K factor (ppm eU per cps)', 'معامل المعايرة K (جزء في المليون eU لكل cps)'], gTau: ['Dead time (µs)', 'زمن الموت (ميكروثانية)'], gBg: ['Background (cps)', 'الخلفية (cps)'],
 icH: ['Significant intercepts', 'التقاطعات المهمة'], icCut: ['Cut-off', 'الحد الأدنى للتركيز'], icMin: ['Minimum length (m)', 'الطول الأدنى (م)'], icDil: ['Max. internal waste (m)', 'أقصى تخفيف داخلي (م)'],
 icLog: ['From gamma logs', 'من التسجيل الإشعاعي'], icAs: ['From assays', 'من التحاليل'], icEdit: ['Intercepts table', 'جدول التقاطعات'], icToDrl: ['Set drilled-hole intercepts from the best', 'اضبط تقاطعات الآبار المحفورة من الأفضل'],
-lasNone: ['No logs imported.', 'لم تُستورد تسجيلات.'], lasDone: ['{n} logs imported', 'استُورد {n} تسجيل'], lasErr: ['{f}: {e}', '{f}: {e}'],
+lasNone: ['No logs imported.', 'لم تُستورد تسجيلات.'], lasCurve: ['Count curve', 'منحنى العد'], lasCps: ['unit {u} is not counts per second: tick only if this curve is cps', 'الوحدة {u} ليست عدًّا في الثانية: علّم فقط إذا كان المنحنى cps'], lasSat: ['{n} readings saturated (not used)', '{n} قراءة مشبعة (لا تُستخدم)'], lasDone: ['{n} logs imported', 'استُورد {n} تسجيل'], lasErr: ['{f}: {e}', '{f}: {e}'],
 icInfo: ['{n} intercepts in {h} holes. Best: {m}', '{n} تقاطعات في {h} آبار. الأفضل: {m}'], icNone: ['No intercept above the cut-off.', 'لا يوجد تقاطع فوق الحد الأدنى.'],
 icSrc: ['Source', 'المصدر'], icLen: ['Length (m)', 'الطول (م)'], icTT: ['True thickness (m)', 'السمك الحقيقي (م)'], icAvg: ['Average', 'المتوسط'], icGridN: ['Read-only: computed from the logs and assays.', 'للقراءة فقط: محسوبة من التسجيلات والتحاليل.'],
-icNoMatch: ['No intercept matches a drilled-hole name.', 'لا يوجد تقاطع يطابق اسم بئر محفور.'], icSet: ['{n} drilled holes updated', 'حُدّث {n} بئرًا محفورًا'],
+icNoMatch: ['No intercept matches a drilled-hole name.', 'لا يوجد تقاطع يطابق اسم بئر محفور.'], drPick: ['Contacts from', 'مصدر التماسات'], icSetN: ['{n} contacts now come from a grade cut-off, not from the geological log; they are marked in the drilled-holes table.', '{n} تماسات مأخوذة الآن من حد قطع للتركيز، لا من الوصف الجيولوجي؛ وهي معلَّمة في جدول الآبار المحفورة.'], icSet: ['{n} drilled holes updated', 'حُدّث {n} بئرًا محفورًا'],
 // QA/QC
 sQc: ['QA/QC of assays', 'ضبط جودة التحاليل'], qcN: ['Rows: sample id, type (STD, BLK or DUP), standard name, certified value and SD (standards), result, and original result (duplicates).', 'الصفوف: رقم العينة، والنوع (STD أو BLK أو DUP)، واسم المعيار، والقيمة المعتمدة وانحرافها (للمعايير)، والنتيجة، والنتيجة الأصلية (للمكررات).'],
 qcBlk: ['Blank limit', 'حد الفراغ'], qcEdit: ['Edit QA/QC table', 'تحرير جدول ضبط الجودة'], qcCharts: ['Control charts', 'رسوم التحكم'],
@@ -890,7 +890,7 @@ function drawDetail() {
 <div><span>${tr('eoh')}</span><b>${fmt(r.eoh, 1)} ${m}</b></div>
 <div><span>${tr('beta')}</span><b>${fmt(r.beta, 1)}°</b></div>
 <div><span>${tr('lc')}</span><b>${fmt(r.lc, 2)} / ${fmt(+S.t, 2)} ${m}</b></div>
-${r.xs ? `<div><span>${tr('xdAng')}</span><b>${fmt(r.xs.gamma, 0)}° · ${fmt(r.xs.betaA, 0)}° · ${fmt(r.xs.betaB, 0)}°</b><span>${tr('xdAngN')}</span></div><div><span>${tr('xdDist')}</span><b>${fmt(r.xs.dMin, 1)} ${m}</b><span>${tr('xdAt', { s: fmt(r.xs.sMin, 1) })}${Number.isFinite(r.xs.s0) ? ' · ' + tr('xdLens', { a: fmt(Math.max(0, r.xs.s0), 1), b: fmt(r.xs.s1, 1), r: fmt(+S.xR || 4, 1) }) : ''}</span></div>${r.xmc ? `<div><span>${tr('xdP')}</span><b>${Math.round(r.xmc.pHit * 100)}%</b><span>${tr('xdPN', { d: fmt(r.xmc.d90, 1) })}</span></div>` : ''}` : ''}
+${r.xs ? `<div><span>${tr('xdAng')}</span><b>${fmt(r.xs.gamma, 0)}° · ${fmt(r.xs.betaA, 0)}° · ${fmt(r.xs.betaB, 0)}°</b><span>${tr('xdAngN')}</span></div><div><span>${tr('xdDist')}</span><b>${fmt(r.xs.dMin, 1)} ${m}</b><span>${tr('xdAt', { s: fmt(r.xs.sMin, 1) })}${Number.isFinite(r.xs.s0) ? ' · ' + tr('xdLens', { a: fmt(Math.max(0, r.xs.s0), 1), b: fmt(r.xs.s1, 1), r: fmt(+S.xR || 4, 1) }) : ''}</span></div>${r.xmc ? `<div><span>${tr('xdP')}</span><b>${Math.round(r.xmc.pHit * 100)}%</b><span>${tr('xdPN', { d: fmt(r.xmc.d90, 1), r: fmt(r.xmc.r, 1), l: fmt(r.xmc.len, 0), k: r.xmc.rejected || 0 })}</span></div>` : ''}` : ''}
 ${hasCost ? `<div><span>${tr('cost')}</span><b>${fmt(r.cost + (r.earthCost || 0) + (r.ex ? r.ex.extra : 0), 0)} ${cur}</b>${r.earthCost ? `<span>${tr('earthC', { c: fmt(r.earthCost, 0) + ' ' + cur })}</span>` : ''}</div>` : ''}
 ${r.pad ? `<div><span>${tr('pad')} (${+S.pad || 20} × ${+S.pad || 20} m)</span><b>${tr('padInfo', { s: fmt(r.pad.slope, 1), c: fmt(r.pad.cut, 0), f: fmt(r.pad.fill, 0) })}</b></div>` : ''}
 </div>${detPlus(r)}${r.opt ? altTable(r) : ''}
@@ -1380,6 +1380,8 @@ async function exportMapTIFF() {
 const PL = PLUS, RAD = Math.PI / 180;
 const vadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], vdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const numOk = v => v !== '' && v != null && Number.isFinite(+v);
+// points of the pierce-point ellipse as (along strike, down dip) offsets, from the covariance axes of the simulation
+function ellUV(mc, k = 48) { const A = mc.ellAxisA || [1, 0], B = mc.ellAxisB || [0, 1], out = []; for (let i = 0; i < k; i++) { const t = 2 * Math.PI * i / k, ca = mc.ellA * Math.cos(t), cb = mc.ellB * Math.sin(t); out.push([ca * A[0] + cb * B[0], ca * A[1] + cb * B[1]]); } return out; }
 function ptAt(r, s) { return r.path ? PL.pathAt(r.path, s) : [r.C[0] + s * r.h[0], r.C[1] + s * r.h[1], r.C[2] + s * r.h[2]]; }
 
 /* ---------- several dip readings ---------- */
@@ -1501,11 +1503,11 @@ function postHole(r, Pk) {
   r.mc = null;
   if (S.mc) {
     r.mc = mcFor(r, Pk);
-    if (S.mcWin && Number.isFinite(r.mc.winLo)) { const m = +S.margin || 0, wins = [[Math.max(0, r.mc.winLo - m), r.mc.winHi + m], ...(r.zoneWins || []).slice(1)]; DH.finish(Pk, r, wins); r.mcSized = true; if (r.path) { const eo = ptAt(r, r.eoh); r.depthEOH = r.C[2] - eo[2]; } }
+    if (S.mcWin && Number.isFinite(r.mc.winLo)) { const m = +S.margin || 0, wins = [[Math.max(0, r.mc.winLo - m), r.mc.winHi + m], ...(r.zoneWins || []).slice(1)]; DH.finish(Pk, r, wins); r.mcSized = true; if (r.path) { const eo = ptAt(r, r.eoh); r.depthEOH = r.C[2] - eo[2]; } r.mcCov = r.mc.coverage(r.windows || wins, r.eoh); }
     if (r.mc.pHit < 0.8) r.warn.push({ k: 'mcLow', v: { p: Math.round(r.mc.pHit * 100) } });
   }
   r.xmc = null;
-  if (S.mc && Pk.xs && r.xs) { r.xmc = DH.xsMC(Pk, Pk.xs.r, { n: Math.min(5000, +S.mcN || 1000), C: r.C, h: r.h, eoh: r.eoh, dDip: +S.dDip || 0, dDd: +S.dDd || 0, dXY: +S.dXY || 0, dZ: +S.dZ || 0 }); if (r.xmc.pHit < 0.5 && Math.abs(+r.H.off || 0) <= Pk.xs.r) r.warn.push({ k: 'xsLow', v: { p: Math.round(r.xmc.pHit * 100), d: r.xmc.d90 } }); }
+  if (S.mc && Pk.xs && r.xs) { { const azG = (Math.atan2(r.h[0], r.h[1]) / RAD + 360) % 360, incG = Math.asin(Math.min(1, -r.h[2])) / RAD; const fm = PL.lensFanMC(Pk, [{ C: r.C, az: azG, inc: incG, eoh: r.eoh }], { n: Math.min(5000, +S.mcN || 1000), seed: 12345, r: Pk.xs.r, len: +S.xLen || 20, D: r.D, dDip: +S.dDip || 0, dDd: +S.dDd || 0, dXY: +S.dXY || 0, dZ: +S.dZ || 0, lift: +S.lift || 0, drift: +S.drift || 0, sDev: (+S.devR || 0) / 2 }); r.xmc = { pHit: fm.holes[0].p, d50: fm.holes[0].d50, d90: fm.holes[0].d90, rejected: fm.rejected, n: fm.n, len: +S.xLen || 20, r: Pk.xs.r }; } if (r.xmc.pHit < 0.5 && Math.abs(+r.H.off || 0) <= Pk.xs.r) r.warn.push({ k: 'xsLow', v: { p: Math.round(r.xmc.pHit * 100), d: r.xmc.d90 } }); }
   r.ex = PL.holeExtras(r, extraOpts(Pk));
   const cp = Math.max(+S.contMin || 0, r.coreTo * (+S.contPct || 0) / 100); r.contTo = r.coreTo + cp; if (r.mc && Number.isFinite(r.mc.exit95)) r.contTo = Math.max(r.contTo, r.mc.exit95 + r.haloOutL + (+S.margin || 0)); if (+S.rigMax > 0) r.contTo = Math.min(r.contTo, +S.rigMax);
   if (+S.rigMax > 0 && r.eoh > +S.rigMax) r.warn.push({ k: 'rigDepth', v: { d: r.eoh, m: +S.rigMax } });
@@ -1589,7 +1591,7 @@ function drawLong() {
   // planned pierce points with the probability ellipse
   const sel = RES[S.sel];
   ok.forEach(r => { const u = U(r.T), e = z0 + r.T[2], isSel = r === sel;
-    if (r.mc && r.mc.ellA > 0) s += `<ellipse cx="${X(u)}" cy="${Y(e)}" rx="${Math.max(1, r.mc.ellA * sc)}" ry="${Math.max(1, r.mc.ellB * Math.sin(dipR) * sc)}" fill="var(--red)" fill-opacity=".08" stroke="var(--red)" stroke-width="1" stroke-dasharray="4 3"/>`;
+    if (r.mc && r.mc.ellA > 0) s += `<path d="${ellUV(r.mc).map((q, i) => (i ? 'L' : 'M') + X(u + q[0]).toFixed(1) + ' ' + Y(e - q[1] * Math.sin(dipR)).toFixed(1)).join('')}Z" fill="var(--red)" fill-opacity=".08" stroke="var(--red)" stroke-width="1" stroke-dasharray="4 3"/>`;
     s += `<circle cx="${X(u)}" cy="${Y(e)}" r="${isSel ? 6.5 : 5}" fill="${isSel ? 'var(--red)' : 'var(--bg)'}" stroke="var(--ink)" stroke-width="1.6"/><text x="${X(u) + 9}" y="${Y(e) - 7}" font-size="12" font-weight="${isSel ? 700 : 400}">${esc(r.name)}</text>`; });
   // drilled holes
   if (DRL) DRL.holes.forEach(h => { if (!h.hw) return; const u = U(h.hw), e = z0 + h.hw[2]; s += `<path d="M${X(u)} ${Y(e) - 7}L${X(u) + 7} ${Y(e)}L${X(u)} ${Y(e) + 7}L${X(u) - 7} ${Y(e)}Z" fill="#1d4ed8" stroke="#fff" stroke-width="1"/><text x="${X(u) + 9}" y="${Y(e) + 15}" font-size="12" fill="#1d4ed8">${esc(h.name)}${(() => { const v = assayAvg(h.name, h.from, h.to); return Number.isFinite(v) ? ` · ${esc(asLabel())} ${fmt(v, 2)}` : ''; })()}</text>`; });
@@ -1651,8 +1653,8 @@ function mapOverlays(ctx, X, Y, k, sc, o) {
     if (h.hw) { const x = X(h.hw[0]), y = Y(h.hw[1]); ctx.beginPath(); ctx.moveTo(x, y - 7 * k); ctx.lineTo(x + 7 * k, y); ctx.lineTo(x, y + 7 * k); ctx.lineTo(x - 7 * k, y); ctx.closePath(); ctx.fillStyle = '#1d4ed8'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke(); }
     ctx.font = `600 ${11.5 * k}px Archivo, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.lineWidth = 3.5 * k; ctx.strokeStyle = '#fff'; ctx.strokeText(h.name, X(c[0]) + 7 * k, Y(c[1]) + 4 * k); ctx.fillStyle = '#1d4ed8'; ctx.fillText(h.name, X(c[0]) + 7 * k, Y(c[1]) + 4 * k); }
   // probability ellipse at the pierce point of the selected hole
-  const r = RES[S.sel]; if (r && r.ok && r.mc && r.mc.ellA > 0 && !o.export) { const ddr = (r.frame ? r.frame.dd : P.dd) * RAD, dipr = (r.frame ? r.frame.dip : +S.dip) * RAD, a = r.mc.ellA * sc, b = Math.max(1, r.mc.ellB * Math.cos(dipr) * sc);
-    ctx.save(); ctx.translate(X(r.T[0]), Y(r.T[1])); ctx.beginPath(); ctx.ellipse(0, 0, a, b, Math.atan2(-Math.sin(ddr), -Math.cos(ddr)), 0, 7); ctx.fillStyle = 'rgba(194,48,42,.10)'; ctx.fill(); ctx.setLineDash([4, 3]); ctx.strokeStyle = cssCol('--red'); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
+  const r = RES[S.sel]; if (r && r.ok && r.mc && r.mc.ellA > 0 && !o.export) { const ddr = (r.frame ? r.frame.dd : P.dd) * RAD, dipr = (r.frame ? r.frame.dip : +S.dip) * RAD, sk = [-Math.cos(ddr), Math.sin(ddr)], dh = [Math.sin(ddr), Math.cos(ddr)];
+    ctx.save(); ctx.beginPath(); ellUV(r.mc).forEach((q, i) => { const E = r.T[0] + q[0] * sk[0] + q[1] * Math.cos(dipr) * dh[0], Nn = r.T[1] + q[0] * sk[1] + q[1] * Math.cos(dipr) * dh[1]; if (i) ctx.lineTo(X(E), Y(Nn)); else ctx.moveTo(X(E), Y(Nn)); }); ctx.closePath(); ctx.fillStyle = 'rgba(194,48,42,.10)'; ctx.fill(); ctx.setLineDash([4, 3]); ctx.strokeStyle = cssCol('--red'); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
 }
 
 /* ---------- driller instruction sheets ---------- */
@@ -1669,7 +1671,7 @@ function drillerHTML(list) {
 <tr><th>${tr('dsSetup')}</th><td><b>${az}</b>${S.vertical ? '' : ` · ${tr('xInc')} <b>−${fmt(r.inc, 1)}°</b>`}${r.aimed ? `<br><small>${tr('dsAimed', { l: fmt(r.lift, 1), d: fmt(r.drift, 1) })}</small>` : ''}</td></tr>
 <tr><th>${tr('dsPlanned')}</th><td>${tr('eoh')} <b>${fmt(r.eoh, 1)} ${m}</b> · ${tr('zoneAt')} ${fmt(r.entry, 1)}–${fmt(r.exit, 1)} ${m} (${tr('zoneDepth', { a: fmt(r.depthEntry, 1), b: fmt(r.depthExit, 1) })})</td></tr>
 ${r.P.method === 'hybrid' ? `<tr><th>${tr('dsSwitch')}</th><td><b>${r.windows.map(w => fmt(w[0], 1) + '–' + fmt(w[1], 1) + ' ' + m).join(' · ')}</b></td></tr>` : ''}
-${r.mc ? `<tr><th>${tr('mcH')}</th><td>${tr('mcHit')}: ${Math.round(r.mc.pHit * 100)}%${r.P.method === 'hybrid' ? ` · ${tr(r.mcSized ? 'mcWinP2' : 'mcWinP')}: ${r.mcSized ? Math.round(r.mc.conf * 100) : Math.round(r.mc.pInWindow * 100)}%` : ''}</td></tr>` : ''}</table>
+${r.mc ? `<tr><th>${tr('mcH')}</th><td>${tr('mcHit')}: ${Math.round(r.mc.pHit * 100)}%${r.P.method === 'hybrid' ? ` · ${tr(r.mcSized ? 'mcWinP2' : 'mcWinP')}: ${r.mcSized ? Math.round((r.mcCov ?? r.mc.pInWindow) * 100) : Math.round(r.mc.pInWindow * 100)}% · ${tr('mcCont')}: ${Math.round(r.mc.pContact * 100)}%` : ''}</td></tr>` : ''}</table>
 <h2>${tr('dsLog')}</h2><table class="log"><thead><tr><th>${tr('xFrom')}</th><th>${tr('xTo')}</th><th>${tr('dsWork')}</th></tr></thead><tbody>${rows(r)}</tbody></table>
 <h2>${tr('dsRules')}</h2><ul>
 ${r.P.method === 'hybrid' ? `<li>${tr('dsR1', { a: fmt(r.coreFrom, 1) })}</li><li><b>${tr('dsR2', { a: fmt(r.coreTo, 1), b: fmt(r.contTo, 1) })}</b></li>` : `<li>${tr(r.P.method === 'core' ? 'dsRc' : 'dsRp', { a: fmt(r.eoh, 1) })}</li><li><b>${tr('dsR2p', { a: fmt(r.coreTo, 1), b: fmt(r.contTo, 1) })}</b></li>`}
@@ -1726,10 +1728,10 @@ function exportMine() {
 function renderDrilledFit() { drilledModel(); renderDrilled(); }
 function detPlus(r) {
   const m = tr('m'), cur = S.cur || ''; let h = '';
-  if (r.mc) { const c = Math.round(r.mc.conf * 100), pw = r.mcSized ? null : r.mc.pInWindow;
+  if (r.mc) { const c = Math.round(r.mc.conf * 100), pw = r.mcSized ? (r.mcCov ?? r.mc.pInWindow) : r.mc.pInWindow;
     h += `<h2 style="font-size:16px;margin-top:8px">${tr('mcH')}</h2><div class="prob"><div class="${r.mc.pHit < 0.8 ? 'lo' : ''}"><b>${Math.round(r.mc.pHit * 100)}%</b><span>${tr('mcHit')}</span></div>
-<div class="${pw !== null && pw < 0.8 ? 'lo' : ''}"><b>${pw === null ? c + '%' : Math.round(pw * 100) + '%'}</b><span>${tr(pw === null ? 'mcWinP2' : 'mcWinP')}</span></div>
-<div><b>±${fmt(r.mc.ellA, 1)} / ±${fmt(r.mc.ellB, 1)} ${m}</b><span>${tr('mcEll', { c })}</span></div>
+<div class="${pw !== null && pw < 0.8 ? 'lo' : ''}"><b>${Math.round(pw * 100) + '%'}</b><span>${tr(r.mcSized ? 'mcWinP2' : 'mcWinP')}</span></div>
+<div><b>±${fmt(r.mc.ellA, 1)} / ±${fmt(r.mc.ellB, 1)} ${m}</b><span>${tr('mcEll', { c, k: Math.round((r.mc.ellCov || 0) * 100) })}</span></div>
 <div><b>${fmt(r.mc.winLo, 1)} – ${fmt(r.mc.winHi, 1)} ${m}</b><span>${tr('mcWinR', { c })}</span></div></div>`; }
   if (r.path) h += `<p class="note">${tr(r.aimed ? 'devAimed' : 'devOn', { a: fmt(norm360(fromGrid(r.az0)), 1), i: fmt(r.inc0, 1), l: fmt(r.lift, 1), d: fmt(r.drift, 1) })}</p>`;
   if ((r.zoneHits || []).length > 1) h += `<p class="note"><b>${tr('znHits')}</b> ${r.zoneHits.map(z => `${z.main ? tr('znMain') : esc(z.name || '#' + z.k)}: ${z.miss ? tr('znMissed') : fmt(z.entry, 1) + '–' + fmt(z.exit, 1) + ' ' + m}`).join(' · ')}</p>`;
@@ -1879,7 +1881,7 @@ function nav(id) {
 const GCOLS = {
   trenches: [['name', 'hName', 'text'], ['e', 'hE'], ['n', 'hN'], ['z', 'drZ'], ['dip', 'dip'], ['dd', 'dd']],
   zones2: [['name', 'hName', 'text'], ['o', 'znO'], ['t', 'znT']],
-  drilled: [['name', 'hName', 'text'], ['e', 'hE'], ['n', 'hN'], ['z', 'drZ'], ['az', 'drAz'], ['inc', 'drInc'], ['from', 'drFrom'], ['to', 'drTo'], ['eoh', 'drEoh']],
+  drilled: [['name', 'hName', 'text'], ['e', 'hE'], ['n', 'hN'], ['z', 'drZ'], ['az', 'drAz'], ['inc', 'drInc'], ['from', 'drFrom'], ['to', 'drTo'], ['eoh', 'drEoh'], ['pick', 'drPick', 'text']],
   svRows: [['hole', 'thHole', 'text'], ['d', 'svD'], ['az', 'drAz'], ['inc', 'drInc']],
   assays: [['hole', 'thHole', 'text'], ['from', 'drFrom'], ['to', 'drTo'], ['value', 'asVal']],
   ocRows: [['hole', 'thHole', 'text'], ['d', 'svD'], ['alpha', 'ocA'], ['beta', 'ocB'], ['set', 'ocSet', 'text'], ['_r', 'ocRes', 'ro']],
@@ -2360,20 +2362,36 @@ function dipFromCore() {
 
 // ---------- gamma logs (LAS) and significant intercepts ----------
 let ICP = [];
+/* best intercept of each hole. Grades of different kinds are never compared: chemical assays are preferred to gamma-derived eU
+   when a hole has both, and the GT ranking is made only among intercepts of the same source and unit. */
+function bestIcp(needMid) {
+  const by = new Map(); ICP.forEach(c => { if (needMid && !c.mid) return; if (!by.has(c.hole)) by.set(c.hole, []); by.get(c.hole).push(c); });
+  const best = new Map(); by.forEach((cs, h) => { const src = cs.some(c => c.src === 'assay') ? 'assay' : cs[0].src, pool = cs.filter(c => c.src === src && c.unit === cs.find(x => x.src === src).unit); best.set(h, pool.reduce((b, c) => !b || c.gt > b.gt ? c : b, null)); });
+  return best;
+}
 async function loadLAS(files) {
   let n = 0; push();
   for (const f of files) {
     try { const L = STX.readLAS(await f.text()), mn = L.curves.map(c => c.mn.toUpperCase());
       let di = mn.findIndex(m => /^(DEPT|DEPTH|MD|DEP)$/.test(m)); if (di < 0) di = 0;
-      let gi = mn.findIndex((m, i) => i !== di && /^(GR|GAM|GAMMA|CPS|TC|TOT|NGAM|GRC)/.test(m)); if (gi < 0) gi = di === 0 ? 1 : 0;
-      const depth = L.data[di], cps = L.data[gi]; if (!depth || !cps || depth.length < 2) throw new Error('no data');
-      S.gLogs = S.gLogs || []; S.gLogs.push({ hole: (L.name || f.name.replace(/\.[^.]+$/, '')).trim(), file: f.name, curve: L.curves[gi].mn, unit: L.curves[gi].unit || '', depth: depth.map(v => Math.round(v * 1000) / 1000), cps: cps.map(v => Number.isFinite(v) ? Math.round(v * 100) / 100 : null) }); n++;
+      // depth unit: from the depth curve, else from STRT in ~Well; feet are converted to metres, an unknown unit is flagged
+      const du = String(L.curves[di].unit || (L.wellU && L.wellU.STRT) || '').trim().toUpperCase(), ft = /^(F|FT|FEET|FOOT)$/.test(du), dK = ft ? 0.3048 : 1;
+      // candidate count curves: every curve but depth; prefer a curve whose unit is counts per second, then a gamma-like name
+      const cand = L.curves.map((c, i) => ({ i, mn: c.mn, unit: c.unit || '' })).filter(c => c.i !== di);
+      let gi = (cand.find(c => STX.isCpsUnit(c.unit) && /^(GR|GAM|GAMMA|CPS|TC|TOT|NGAM|GRC)/i.test(c.mn)) || cand.find(c => STX.isCpsUnit(c.unit)) || cand.find(c => /^(GR|GAM|GAMMA|CPS|TC|TOT|NGAM|GRC)/i.test(c.mn)) || cand[0] || {}).i;
+      const depth = L.data[di]; if (!depth || gi == null || !L.data[gi] || depth.length < 2) throw new Error('no data');
+      const rnd = v => Number.isFinite(v) ? Math.round(v * 100) / 100 : null;
+      S.gLogs = S.gLogs || []; S.gLogs.push({ hole: (L.name || f.name.replace(/\.[^.]+$/, '')).trim(), file: f.name, curve: L.curves[gi].mn, unit: L.curves[gi].unit || '', depthUnit: ft ? 'ft→m' : (du || '?'),
+        depth: depth.map(v => Math.round(v * dK * 1000) / 1000), cps: L.data[gi].map(rnd), cpsConfirm: false,
+        alts: cand.map(c => ({ mn: c.mn, unit: c.unit, cps: L.data[c.i].map(rnd) })) }); n++;
     } catch (e) { toast(tr('lasErr', { f: f.name, e: e.message || e })); }
   }
   if (!n) { hist.pop(); return; }
   S.lasSel = S.gLogs.length - 1; renderInputs(); run(); nav('gamstep'); toast(tr('lasDone', { n }));
 }
-function logEU(L) { return STX.gammaEU(L.cps.map(v => v == null ? NaN : +v), { k: +S.gK || 1, tau: +S.gTau || 0, bg: +S.gBg || 0 }); }
+function logCpsOk(L) { return STX.isCpsUnit(L.unit) || !!L.cpsConfirm; }
+function logEU(L) { if (!logCpsOk(L)) return L.cps.map(() => NaN); return STX.gammaEU(L.cps.map(v => v == null ? NaN : +v), { k: +S.gK || 1, tau: +S.gTau || 0, bg: +S.gBg || 0 }); }
+function logFlags(L) { return STX.gammaFlags(L.cps.map(v => v == null ? NaN : +v), { tau: +S.gTau || 0 }); }
 function icModel() {
   ICP = []; const o = { cut: +S.icCut || 0, minLen: +S.icMin || 0, maxDil: +S.icDil || 0 };
   const add = (hole, src, iv, unit) => STX.intercepts(iv, o).forEach(c => ICP.push(Object.assign(c, { hole, src, unit })));
@@ -2387,9 +2405,9 @@ function icModel() {
 }
 function renderGam() {
   const el = $('laslist'); if (!el) return; const L = S.gLogs || [];
-  el.innerHTML = L.length ? L.map((g, i) => `<div class="sumrow"><label class="inl"><input type="radio" name="lassel" data-lassel="${i}"${i === (S.lasSel || 0) ? ' checked' : ''}> <input data-lasn="${i}" type="text" dir="ltr" value="${esc(g.hole)}" style="width:8em;min-height:30px"></label><span>${esc(g.file)} · ${esc(g.curve)} · ${g.depth.length} · ${fmt(g.depth[0], 1)}–${fmt(g.depth[g.depth.length - 1], 1)} ${tr('m')}</span><button type="button" class="x" data-lasdel="${i}" aria-label="${tr('del')}">×</button></div>`).join('') : `<p class="note">${tr('lasNone')}</p>`;
+  el.innerHTML = L.length ? L.map((g, i) => `<div class="sumrow"><label class="inl"><input type="radio" name="lassel" data-lassel="${i}"${i === (S.lasSel || 0) ? ' checked' : ''}> <input data-lasn="${i}" type="text" dir="ltr" value="${esc(g.hole)}" style="width:8em;min-height:30px"></label><span>${esc(g.file)} · ${g.depth.length} · ${fmt(g.depth[0], 1)}–${fmt(g.depth[g.depth.length - 1], 1)} ${tr('m')} (${esc(g.depthUnit || '?')})${(() => { const ns = logFlags(g).filter(f => f === 'sat').length; return ns ? ' · ' + tr('lasSat', { n: ns }) : ''; })()}</span>${g.alts && g.alts.length > 1 ? `<select data-lascurve="${i}" aria-label="${tr('lasCurve')}">${g.alts.map((c, k) => `<option value="${k}"${c.mn === g.curve ? ' selected' : ''}>${esc(c.mn)} (${esc(c.unit || '?')})</option>`).join('')}</select>` : `<span>${esc(g.curve)} (${esc(g.unit || '?')})</span>`}${STX.isCpsUnit(g.unit) ? '' : `<label class="inl" style="color:var(--red)"><input type="checkbox" data-lascps="${i}"${g.cpsConfirm ? ' checked' : ''}> ${tr('lasCps', { u: esc(g.unit || '?') })}</label>`}<button type="button" class="x" data-lasdel="${i}" aria-label="${tr('del')}">×</button></div>`).join('') : `<p class="note">${tr('lasNone')}</p>`;
   const lg = L[S.lasSel || 0]; $('lasplot').innerHTML = lg ? lasSvg(lg) : '';
-  const best = new Map(); ICP.forEach(c => { const b = best.get(c.hole); if (!b || c.gt > b.gt) best.set(c.hole, c); });
+  const best = bestIcp();
   $('icinfo').textContent = ICP.length ? tr('icInfo', { n: ICP.length, h: best.size, m: [...best.values()].sort((a, b) => b.gt - a.gt).slice(0, 3).map(c => `${c.hole} ${fmt(c.from, 1)}–${fmt(c.to, 1)} m @ ${fmt(c.avg, 0)} (${fmt(c.gt, 0)})`).join(' · ') }) : tr('icNone');
 }
 function lasSvg(lg) {
@@ -2404,9 +2422,9 @@ function lasSvg(lg) {
   return s;
 }
 function icToDrilled() {
-  const best = new Map(); ICP.forEach(c => { const b = best.get(c.hole); if (!b || c.gt > b.gt) best.set(c.hole, c); });
-  let n = 0; push(); (S.drilled || []).forEach(D => { const c = best.get(String(D.name).trim()); if (c) { D.from = r2(c.from); D.to = r2(c.to); n++; } });
-  if (!n) { hist.pop(); toast(tr('icNoMatch')); return; } optCache.clear(); renderInputs(); run(); renderDrilledFit(); toast(tr('icSet', { n }));
+  const best = bestIcp();
+  let n = 0; push(); (S.drilled || []).forEach(D => { const c = best.get(String(D.name).trim()); if (c) { D.from = r2(c.from); D.to = r2(c.to); D.pick = c.src === 'assay' ? 'cut-off (assays)' : 'cut-off (eU)'; n++; } });
+  if (!n) { hist.pop(); toast(tr('icNoMatch')); return; } optCache.clear(); renderInputs(); run(); renderDrilledFit(); toast(tr('icSet', { n }) + ' ' + tr('icSetN', { n }));
 }
 
 // ---------- QA/QC ----------
@@ -2584,7 +2602,7 @@ function drawQC() {
 
 // ---------- long section: grade × thickness ----------
 function gtPoints() {
-  const best = new Map(); ICP.forEach(c => { if (!c.mid) return; const b = best.get(c.hole); if (!b || c.gt > b.gt) best.set(c.hole, c); });
+  const best = bestIcp(true);
   return [...best.values()].map(c => ({ name: c.hole, p: c.mid, gt: c.gt * (c.tt && c.len ? c.tt / c.len : 1) }));
 }
 function gtOverlay(X, Y, U, z0, u0, u1, e0, e1) {
@@ -2759,6 +2777,8 @@ document.addEventListener('input', e => {
   if (el.dataset.gasn) { S.assayName = el.value; run(); renderDrilledFit(); return; }
   if (el.dataset.lasn != null) { if (typing !== el) { push(); typing = el; } S.gLogs[+el.dataset.lasn].hole = el.value; run(); return; }
   if (el.dataset.lassel != null) { S.lasSel = +el.dataset.lassel; renderGam(); return; }
+  if (el.dataset.lascurve != null) { push(); const g = S.gLogs[+el.dataset.lascurve], c = g.alts[+el.value]; g.curve = c.mn; g.unit = c.unit; g.cps = c.cps; g.cpsConfirm = false; renderInputs(); run(); return; }
+  if (el.dataset.lascps != null) { push(); S.gLogs[+el.dataset.lascps].cpsConfirm = el.checked; renderInputs(); run(); return; }
   if (el.closest && (el.closest('#spdlg') || el.closest('#fielddlg'))) return;
   if (el.closest && (el.closest('#npform') || el.closest('#ipform') || el.closest('#sadlg'))) return;
   if (el.dataset.list) { if (typing !== el) { push(); typing = el; } const row = S[el.dataset.list][+el.dataset.i]; row[el.dataset.f] = el.type === 'number' ? (el.value === '' ? '' : +el.value) : el.value; run(); if (el.dataset.list === 'drilled') renderDrilledFit(); return; }

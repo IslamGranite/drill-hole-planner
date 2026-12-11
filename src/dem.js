@@ -342,19 +342,23 @@ function zAt(g, x, y) { // bilinear, absolute elevation; NaN outside
   const v00 = g.z[k], v10 = g.z[k + 1], v01 = g.z[k + g.nx], v11 = g.z[k + g.nx + 1];
   return v00 * (1 - a) * (1 - b) + v10 * a * (1 - b) + v01 * (1 - a) * b + v11 * a * b;
 }
-/* pad footprint: square of side `size` centred on (x,y), levelled to the mean elevation (balanced cut and fill);
-   slope = steepest slope of the least-squares plane through the footprint */
+/* pad footprint: square of side `size` centred on (x,y), levelled to the area-weighted mean elevation (balanced cut and fill);
+   slope = steepest slope of the least-squares plane through the footprint.
+   The footprint is sampled on a regular lattice of at least 21 x 21 nodes, never coarser than the DEM cell, and the volumes
+   are integrated with trapezoidal weights: edge nodes carry half a cell and corner nodes a quarter, so the weights add up to
+   exactly size² (the earlier version gave every node a full cell and overstated cut and fill). */
 function padStats(g, x, y, size) {
-  const h = size / 2, step = Math.max(g.dx, size / 20), n = Math.max(2, Math.round(size / step) + 1), s = size / (n - 1);
-  let sx = 0, sy = 0, sz = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0, m = 0; const zs = [];
+  const h = size / 2, step = Math.min(g.dx || size / 20, size / 20), n = Math.max(21, Math.ceil(size / step) + 1), s = size / (n - 1);
+  const zs = [], ws = []; let sw = 0, swz = 0, sxx = 0, syy = 0, sxz = 0, syz = 0;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const dx = -h + i * s, dy = -h + j * s, v = zAt(g, x + dx, y + dy); if (!Number.isFinite(v)) return null;
-    zs.push(v); sx += dx; sy += dy; sz += v; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; sxz += dx * v; syz += dy * v; m++;
+    const w = (i === 0 || i === n - 1 ? 0.5 : 1) * (j === 0 || j === n - 1 ? 0.5 : 1) * s * s;
+    zs.push(v); ws.push(w); sw += w; swz += w * v; sxx += w * dx * dx; syy += w * dy * dy; sxz += w * dx * v; syz += w * dy * v;
   }
-  const zm = sz / m, a = sxz / sxx, b = syz / syy; // footprint centred: sx = sy = sxy = 0
-  const slope = Math.atan(Math.hypot(a, b)) / R, cellA = s * s;
-  let cut = 0, fill = 0; for (const v of zs) { if (v > zm) cut += (v - zm) * cellA; else fill += (zm - v) * cellA; }
-  return { z: zm, slope, cut, fill, aspect: (Math.atan2(-a, -b) / R + 360) % 360 };
+  const zm = swz / sw, a = sxz / sxx, b = syz / syy; // symmetric footprint: weighted sums of dx, dy and dx·dy vanish
+  const slope = Math.atan(Math.hypot(a, b)) / R;
+  let cut = 0, fill = 0; for (let k = 0; k < zs.length; k++) { const d = zs[k] - zm; if (d > 0) cut += d * ws[k]; else fill -= d * ws[k]; }
+  return { z: zm, slope, cut, fill, aspect: (Math.atan2(-a, -b) / R + 360) % 360, area: sw };
 }
 function slopeAt(g, x, y) { const d = g.dx, zx = (zAt(g, x + d, y) - zAt(g, x - d, y)) / (2 * d), zy = (zAt(g, x, y + d) - zAt(g, x, y - d)) / (2 * d); return Math.atan(Math.hypot(zx, zy)) / R; }
 

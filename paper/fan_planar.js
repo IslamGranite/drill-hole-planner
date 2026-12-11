@@ -19,3 +19,17 @@ const keys = Object.keys(rows[0]);
 fs.writeFileSync(__dirname + '/L_fan_planar.csv', keys.join(',') + '\n' + rows.map(r => keys.map(k => String(r[k]).includes(',') ? '"' + r[k] + '"' : r[k]).join(',')).join('\n') + '\n');
 const tot = {}; for (const r of rows) { tot[r.layout] = tot[r.layout] || { eoh: 0, core: 0, cost: 0 }; tot[r.layout].eoh += +r.eoh || 0; tot[r.layout].core += +r.core || 0; tot[r.layout].cost += +r.cost || 0; }
 console.log(tot);
+// cost components (reviewer point 6): drilling per metre, pad construction per pad, rig move per move. The drilling cost is the
+// hole cost less the fixed per-hole charge (cHole = pad + move in the case study). Pad and move costs are varied to find the
+// break-even pad cost at which the fan stops paying.
+const drill = lay => rows.filter(r => r.layout === lay && r.ok).reduce((s, r) => s + (+r.cost - base.cHole), 0);
+const metres = lay => rows.filter(r => r.layout === lay && r.ok).reduce((s, r) => s + (+r.eoh), 0);
+const comp = [];
+for (const lay of ['one pad per hole (case study)', 'fan from pad 92.4 m down dip', 'fan from pad 68.9 m down dip']) {
+  const nH = rows.filter(r => r.layout === lay).length, pads = lay.startsWith('fan') ? 1 : nH, moves = pads;
+  for (const [cPad, cMove] of [[1000, 500], [3000, 1000], [6000, 2000]]) comp.push({ layout: lay, holes: nH, metres: +metres(lay).toFixed(1), drillCost: Math.round(drill(lay)), pads, moves, cPad, cMove, padCost: pads * cPad, moveCost: moves * cMove, total: Math.round(drill(lay) + pads * cPad + moves * cMove) });
+}
+const dExtra = drill('fan from pad 92.4 m down dip') - drill('one pad per hole (case study)');
+comp.forEach(c => c.breakEvenPadPlusMove = Math.round(dExtra / 3));
+console.table(comp); console.log('extra drilling cost of the 92.4 m fan', Math.round(dExtra), '-> fan pays when one pad plus one move costs more than', Math.round(dExtra / 3));
+fs.writeFileSync(__dirname + '/L2_fan_cost_components.csv', Object.keys(comp[0]).join(',') + '\n' + comp.map(r => Object.values(r).map(v => String(v).includes(',') ? '"' + v + '"' : v).join(',')).join('\n') + '\n');

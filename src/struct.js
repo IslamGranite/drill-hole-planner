@@ -72,7 +72,7 @@ function density(V, m = 41) {
 
 /* ---------- LAS 2.0 well logs ---------- */
 function readLAS(text) {
-  const L = String(text).replace(/\r/g, '').split('\n'); let sec = '', wrap = false, nul = -999.25; const curves = [], well = {}, rows = [];
+  const L = String(text).replace(/\r/g, '').split('\n'); let sec = '', wrap = false, nul = -999.25; const curves = [], well = {}, wellU = {}, rows = [];
   for (const raw of L) {
     const l = raw.trim(); if (!l || l[0] === '#') continue;
     if (l[0] === '~') { sec = l[1].toUpperCase(); continue; }
@@ -80,17 +80,26 @@ function readLAS(text) {
     const m = l.match(/^([^.\s]+)\s*\.(\S*)\s+(.*?):\s*(.*)$/) || l.match(/^([^.\s]+)\s*\.(\S*)\s*(.*)$/); if (!m) continue;
     const mn = m[1].trim(), unitS = m[2], val = (m[3] || '').trim(), desc = (m[4] || '').trim();
     if (sec === 'V' && mn.toUpperCase() === 'WRAP') wrap = /^Y/i.test(val);
-    if (sec === 'W') { well[mn.toUpperCase()] = val; if (mn.toUpperCase() === 'NULL') nul = +val; }
+    if (sec === 'W') { well[mn.toUpperCase()] = val; wellU[mn.toUpperCase()] = unitS; if (mn.toUpperCase() === 'NULL') nul = +val; }
     if (sec === 'C') curves.push({ mn, unit: unitS, desc: desc || val });
   }
   if (!curves.length) throw new Error('no ~Curve section');
   const nc = curves.length, data = curves.map(() => []);
   for (let i = 0; i + nc <= rows.length; i += nc) for (let c = 0; c < nc; c++) { const v = rows[i + c]; data[c].push(v === nul || !Number.isFinite(v) ? NaN : v); }
   void wrap;
-  return { curves, data, well, nul, name: well.WELL || '' };
+  return { curves, data, well, wellU, nul, name: well.WELL || '' };
 }
 // count rate to equivalent uranium: dead-time correction N = n / (1 − n τ), background, calibration factor K (ppm per cps)
-function gammaEU(cps, o = {}) { const tau = (+o.tau || 0) * 1e-6, k = +o.k || 1, bg = +o.bg || 0; return cps.map(n => { if (!Number.isFinite(n)) return NaN; const N = tau > 0 && n * tau < 0.95 ? n / (1 - n * tau) : n; return k * Math.max(0, N - bg); }); }
+/* Readings whose dead-time loss n·τ reaches o.maxLoss (default 0.5, i.e. a correction factor of 2 or more) are outside the
+   range where the paralysable/non-paralysable distinction stops mattering and the correction can be trusted: they are returned
+   as NaN (invalid), never as the raw count, so that they break any intercept instead of entering it. gammaFlags gives the reason.
+   Readings above o.maxCps (the top of the probe's calibration range, if given) are flagged in the same way. */
+const GAMMA_SAT = 0.5;
+function gammaEU(cps, o = {}) { const tau = (+o.tau || 0) * 1e-6, k = +o.k || 1, bg = +o.bg || 0; return cps.map(n => { if (!Number.isFinite(n) || n < 0) return NaN; if ((tau > 0 && n * tau >= (+o.maxLoss || GAMMA_SAT)) || (+o.maxCps > 0 && n > +o.maxCps)) return NaN; const N = tau > 0 ? n / (1 - n * tau) : n; return k * Math.max(0, N - bg); }); }
+function gammaFlags(cps, o = {}) { const tau = (+o.tau || 0) * 1e-6; return cps.map(n => !Number.isFinite(n) ? 'null' : n < 0 ? 'neg' : tau > 0 && n * tau >= (+o.maxLoss || GAMMA_SAT) ? 'sat' : +o.maxCps > 0 && n > +o.maxCps ? 'range' : ''); }
+// counts-per-second units accepted for conversion to eU; anything else (API, GAPI, ppm, ...) needs the user to confirm or choose
+const CPS_UNITS = /^(CPS|C\/S|CNTS?\/S(EC)?|COUNTS?\/S(EC)?|CTS\/S|CPS\.|1\/S)$/i;
+function isCpsUnit(u) { return CPS_UNITS.test(String(u || '').trim()); }
 // point readings at depths -> intervals between mid-points
 function toIntervals(depth, val) {
   const out = []; for (let i = 0; i < depth.length; i++) { if (!Number.isFinite(depth[i]) || !Number.isFinite(val[i])) continue; const a = i > 0 ? (depth[i - 1] + depth[i]) / 2 : depth[i] - (depth[1] - depth[0]) / 2, b = i < depth.length - 1 ? (depth[i] + depth[i + 1]) / 2 : depth[i] + (depth[i] - depth[i - 1]) / 2; out.push({ from: Math.max(0, a), to: b, v: val[i] }); }
@@ -189,6 +198,6 @@ function nextHoles(cand, pts, spacing, k = 5) {
 }
 
 const api = { normal, dirOf, planeOfNormal, lineOf, coreFrame, ocToPlane, planeToOc, proj, poleTP, greatCircle, smallCircle, kmeansAxial, density,
-  readLAS, gammaEU, toIntervals, intercepts, tps, tpsLOO, hitSurface, dipProfile, spacingMC, qcStandards, qcBlanks, qcDuplicates, nextHoles, solve };
+  readLAS, gammaEU, gammaFlags, isCpsUnit, toIntervals, intercepts, tps, tpsLOO, hitSurface, dipProfile, spacingMC, qcStandards, qcBlanks, qcDuplicates, nextHoles, solve };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.STX = api;
 })(typeof window !== 'undefined' ? window : globalThis);

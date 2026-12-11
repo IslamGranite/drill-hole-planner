@@ -1,0 +1,10 @@
+layout,holes,metres,drillCost,pads,moves,cPad,cMove,padCost,moveCost,total,breakEvenPadPlusMove
+one pad per hole (case study),4,362.9,26016,4,4,1000,500,4000,2000,32016,588
+one pad per hole (case study),4,362.9,26016,4,4,3000,1000,12000,4000,42016,588
+one pad per hole (case study),4,362.9,26016,4,4,6000,2000,24000,8000,58016,588
+fan from pad 92.4 m down dip,4,404.5,27779,1,1,1000,500,1000,500,29279,588
+fan from pad 92.4 m down dip,4,404.5,27779,1,1,3000,1000,3000,1000,31779,588
+fan from pad 92.4 m down dip,4,404.5,27779,1,1,6000,2000,6000,2000,35779,588
+fan from pad 68.9 m down dip,4,371.3,28877,1,1,1000,500,1000,500,30377,588
+fan from pad 68.9 m down dip,4,371.3,28877,1,1,3000,1000,3000,1000,32877,588
+fan from pad 68.9 m down dip,4,371.3,28877,1,1,6000,2000,6000,2000,36877,588

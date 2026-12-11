@@ -1,0 +1,3 @@
+FW side, i=60 > dip 55: fwSteep
+vertical from FW-side surveyed pad: vertFw
+target above pad (pad 60 m low, D=50): targetAbovePad

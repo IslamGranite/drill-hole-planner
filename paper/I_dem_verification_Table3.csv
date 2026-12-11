@@ -1,5 +1,4 @@
 check,cases,passed,max_difference,unit
-terrain collar equals slope and pad modes on planar DEMs,22,22,2.72e-05,m
-best pad is the cheapest candidate and meets every limit or all rejections are explained,24,24,,
-coordinate conversion vs PROJ: UTM 35N and 36N and EPSG 22991 to 22994 at 8 points,48,48,0.414,mm
-DEM readers vs GDAL: 19 GeoTIFF files plus ASCII grid and 3 XYZ files,36,36,,
+terrain collar = slope / pad modes on planar DEMs,22,22,0,m
+best pad is the cheapest candidate and meets every limit (or all rejections explained),24,24,,
+coordinate conversion vs PROJ (UTM 35N/36N, EPSG 22991-22994, 8 points),48,48,0.4135,mm

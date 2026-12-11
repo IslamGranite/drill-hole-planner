@@ -111,21 +111,42 @@ function xsBestDir(X, incMin = 45, incMax = 85, g0 = 60, a0 = 45, b0 = 30) {
   }
   return best;
 }
-// Monte Carlo: chance that a straight hole passes within r of the true line before EOH, when both faults and the collar are uncertain
+/* lens target on an intersection line: a cylinder of radius r around the line, of length len along it, centred where the line
+   reaches depth D below the exposure (plus an optional along-line shift). pts: points along the hole (in order).
+   Returns whether any point lies inside the lens, and the closest approach to the lens axis segment. */
+function lensHit(X, a0, len, r, pts) {
+  let hit = false, dMin = Infinity, dLine = Infinity; const h = len / 2;
+  for (const p of pts) {
+    const w = add(p, X.Ps, -1), a = dot(w, X.l), perp = Math.hypot(...add(w, X.l, -a)), da = Math.max(0, Math.abs(a - a0) - h);
+    dLine = Math.min(dLine, perp); const d = Math.hypot(perp, da); dMin = Math.min(dMin, d); if (perp <= r && da === 0) hit = true;
+  }
+  return { hit, dMin, dLine };
+}
+function xsRng(seed) { let sd = seed || 12345; const rnd = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); while (v === 0) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }; return { rnd, gauss }; }
+// one realization of the intersection line with both faults perturbed (± values are 2 standard deviations)
+function xsRealize(P, o, gauss) {
+  const sd = v => (+v || 0) / 2;
+  return P.xs.remake ? P.xs.remake(() => gauss(), sd) : xsLine(P.dip + gauss() * sd(o.dDip), P.dd + gauss() * sd(o.dDd), P.xs.dip2 + gauss() * sd(o.dDip), P.xs.dd2 + gauss() * sd(o.dDd), add(P.xs.PB, [gauss() * sd(o.dXY), gauss() * sd(o.dXY), 0]));
+}
+/* Monte Carlo: chance that a straight hole C + s h (0 ≤ s ≤ eoh) passes through a lens of radius r and length o.len centred on the
+   true line at depth o.D below the exposure, when both faults and the collar are uncertain. o.sLens: standard deviation (m) of the
+   lens centre along the line. Realizations in which the faults are too close to parallel to define a line (rejected) are counted
+   as misses and reported. pLine is the earlier, looser criterion (within r of the infinite line), kept for comparison. */
 function xsMC(P, r, o = {}) {
-  const X0 = P.xs, n = o.n || 1000, sd = (v) => (+v || 0) / 2; let seed = o.seed || 12345;
-  const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); while (v === 0) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-  let hitN = 0; const dists = [];
+  const n = o.n || 1000, { gauss } = xsRng(o.seed), sd = v => (+v || 0) / 2, len = +o.len > 0 ? +o.len : 20;
+  const X0 = P.xs, D = Number.isFinite(+o.D) ? +o.D : (X0 && X0.Ps ? Math.max(0, -dot(add(add(o.C, o.h, xsCylinder(X0, o.C, o.h, r).sMin), X0.Ps, -1), [0, 0, 1])) : 0);
+  const ds = Math.min(0.25, r / 4), m = Math.max(2, Math.ceil(o.eoh / ds) + 1);
+  let hitN = 0, lineN = 0, rej = 0; const dists = [];
   for (let k = 0; k < n; k++) {
-    const X = P.xs.remake ? P.xs.remake(() => gauss(), sd) : xsLine(P.dip + gauss() * sd(o.dDip), P.dd + gauss() * sd(o.dDd), P.xs.dip2 + gauss() * sd(o.dDip), P.xs.dd2 + gauss() * sd(o.dDd), add(P.xs.PB, [gauss() * sd(o.dXY), gauss() * sd(o.dXY), 0]));
-    if (X.err) continue;
-    const C = add(o.C, [gauss() * sd(o.dXY), gauss() * sd(o.dXY), gauss() * sd(o.dZ)]), cy = xsCylinder(X, C, o.h, r);
-    const sIn = Math.min(Math.max(cy.sMin, 0), o.eoh), w = add(add(C, o.h, sIn), X.Ps, -1), d = Math.hypot(...add(w, X.l, -dot(w, X.l)));
-    dists.push(d); if (d <= r) hitN++;
+    const X = xsRealize(P, o, gauss); if (X.err) { rej++; continue; }
+    const C = add(o.C, [gauss() * sd(o.dXY), gauss() * sd(o.dXY), gauss() * sd(o.dZ)]), pts = [];
+    for (let i = 0; i < m; i++) pts.push(add(C, o.h, Math.min(o.eoh, i * ds)));
+    const a0 = D / Math.sin(rad(X.plunge)) + gauss() * (+o.sLens || 0), lh = lensHit(X, a0, len, r, pts);
+    dists.push(lh.dMin); if (lh.hit) hitN++; if (lh.dLine <= r) lineN++;
   }
   dists.sort((a, b) => a - b); const q = p => dists.length ? dists[Math.min(dists.length - 1, Math.floor(p * dists.length))] : NaN;
-  void X0; return { pHit: dists.length ? hitN / dists.length : NaN, d50: q(0.5), d90: q(0.9), n: dists.length };
+  return { pHit: hitN / n, pLine: lineN / n, rejected: rej, d50: q(0.5), d90: q(0.9), n, nValid: n - rej, D, len, r, sLens: +o.sLens || 0 };
 }
 
 /* P: project settings (grid azimuths already reduced by the caller)
@@ -246,6 +267,16 @@ function plan(P, H) {
       hits.push({ k: z.k || 0, o: z.o, t: z.t, name: z.name, entry: e0, exit: x0, main: !!z.main });
       wins.push([Math.max(0, a - m), b + m]);
     }
+    /* sufficiency of the three dips (review point 6). For a planar contact pivoting about the strike line and a straight hole,
+       the distance to the contact is s(δ) = (a1 tan δ + b1) / (a2 tan δ + b2), a Möbius function of tan δ, so it is monotonic
+       across the dip range and its extremes lie at δ ± Δδ, unless the denominator (n·h: the hole becomes parallel to the contact)
+       or the numerator (the contact sweeps past the collar) changes sign inside the range. Both are sinusoids of δ with zeros
+       180° apart, so a change of sign inside a range shorter than 180° shows as different signs at the two limits. */
+    if (!P.profs && P.dDip > 0) {
+      const nl = normal(Math.max(1, P.dip - P.dDip), P.dd), nu = normal(Math.min(89.5, P.dip + P.dDip), P.dd);
+      const par = Math.sign(dot(nl, h)) !== Math.sign(dot(nu, h)), past = [0, P.t].some(o => Math.sign(dot(nl, C) + o) !== Math.sign(dot(nu, C) + o));
+      if (par || past) { out.windowOpen = true; out.warn.push({ k: par ? 'dipPar' : 'dipPast', v: { d: P.dDip } }); }
+    }
   }
   Object.assign(out, { C, T, h, D, sHW, sFW, entry, exit, fwSide, beta, lc: exit - entry,
     haloInL: (haloIn || 0) / Math.abs(nh), haloOutL: (haloOut || 0) / Math.abs(nh), zoneHits: hits, lostDips: lost });
@@ -318,6 +349,6 @@ function intervals(P, r) {
   return M;
 }
 
-const api = { zoneOf, ll2utm, utm2ll, parseAngle, normal, hit, plan, finish, intervals, norm360, cross, xsLine, xsTarget, xsCylinder, xsAngles, xsBestDir, xsMC, xsFromLine, slipVector, shootLine, jogOpening, contactGeom };
+const api = { zoneOf, ll2utm, utm2ll, parseAngle, normal, hit, plan, finish, intervals, norm360, cross, xsLine, xsTarget, xsCylinder, xsAngles, xsBestDir, xsMC, xsRealize, xsRng, lensHit, xsFromLine, slipVector, shootLine, jogOpening, contactGeom };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DH = api;
 })(this);
