@@ -3,3 +3,6 @@ desktop/app/
 desktop/out/
 *.log
 .DS_Store
+paper/out/
+tests/plusdata/out_*
+tests/imgdata/out_*
