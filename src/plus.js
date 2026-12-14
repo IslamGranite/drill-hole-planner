@@ -172,7 +172,7 @@ function windowsOnPath(P, r, path) {
    offsets: the ellipse axes and orientation come from its eigenvectors, and its empirical coverage is reported. */
 function monteCarlo(d, s, u, o = {}) {
   const N = o.n || 1000, rnd = rng(o.seed || 1), g = gauss(rnd), conf = o.conf || 0.9, lo = (1 - conf) / 2, hi = 1 - lo;
-  const L = Math.max(d.eoh * 1.5, d.eoh + 30), ents = [], exits = [], wl = [], wh = [], su = [], sv = [], sh = [];
+  const L = Math.max(d.eoh * 1.5, d.eoh + 30), ents = [], exits = [], fc = [], wl = [], wh = [], su = [], sv = [], sh = [];
   let ext = 0, inWin = 0, through = 0, contact = 0;
   const sk = [-Math.cos(s.dd * R), Math.sin(s.dd * R), 0];
   const nNom = DH.normal(s.dip, s.dd), dipV = [Math.sin(s.dd * R) * Math.cos(s.dip * R), Math.cos(s.dd * R) * Math.cos(s.dip * R), -Math.sin(s.dip * R)];
@@ -187,7 +187,7 @@ function monteCarlo(d, s, u, o = {}) {
     if (d.vertical) { const tilt = Math.abs(g() * (u.sDev || 0)), az = rnd() * 360; P = curvedPath(C, az, 90, tilt, 0, L, 5); }
     else P = curvedPath(C, d.az, d.inc, lift, drift, L, 3);
     const n = DH.normal(dip, dd), s1 = pathHit(P, n, 0), s2 = pathHit(P, n, -t);
-    const e1 = [s1, s2].filter(v => v > 0); if (e1.length && Math.min(...e1) <= d.eoh) contact++;
+    const e1 = [s1, s2].filter(v => v > 0), f1 = e1.length ? Math.min(...e1) : Infinity; fc.push(f1); if (f1 <= d.eoh) contact++;
     if (!(s1 > 0 && s2 > 0)) continue;
     const e = Math.min(s1, s2), x = Math.max(s1, s2);
     const beta = Math.max(0.05, Math.abs(dot(n, pathDir(P, e))));
@@ -203,7 +203,10 @@ function monteCarlo(d, s, u, o = {}) {
     sdStrike: ell.sdU, sdDip: ell.sdV, ellA: ell.a, ellB: ell.b, ellAng: ell.ang, ellCov: ell.cov, ellAxisA: ell.axA, ellAxisB: ell.axB,
     scatter: su.slice(0, 300).map((x, i) => [x, sv[i], sh[i]]), pierce0, conf,
     // coverage of any window by the simulated zone-plus-halo intervals (to re-check a window after it has been changed)
-    coverage: (wins, eoh = d.eoh) => N ? wl.reduce((c, aa, i) => c + ((wh[i] <= eoh + 1e-9 && wins.some(w => aa >= w[0] - 1e-9 && wh[i] <= w[1] + 1e-9)) ? 1 : 0), 0) / N : NaN };
+    coverage: (wins, eoh = d.eoh) => N ? wl.reduce((c, aa, i) => c + ((wh[i] <= eoh + 1e-9 && wins.some(w => aa >= w[0] - 1e-9 && wh[i] <= w[1] + 1e-9)) ? 1 : 0), 0) / N : NaN,
+    // all three probabilities again for a final design (windows and EOH changed after sizing), from the same simulated holes
+    recheck(wins, eoh = d.eoh) { const pc = N ? fc.filter(v => v <= eoh + 1e-9).length / N : NaN, pt = N ? exits.filter(x => x <= eoh + 1e-9).length / N : NaN;
+      return { pContact: pc, pThrough: pt, pHit: pt, pInWindow: this.coverage(wins, eoh), eoh, windows: wins.map(w => w.slice()) }; } };
 }
 /* lens targets for one hole or a fan of holes, with one geological realization shared by all the holes of a trial.
    P: structure with P.xs; holes: [{C, az, inc, eoh, pad}] (grid azimuth, inclination below horizontal, collar in the local frame;

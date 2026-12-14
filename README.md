@@ -1,6 +1,6 @@
 # Drill Hole Planner
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24909008.svg)](https://doi.org/10.5281/zenodo.24909008)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25094635.svg)](https://doi.org/10.5281/zenodo.25094635)
 
 Offline planning of exploration drill holes from a trench exposure of a thin, dipping mineralized structure.
 
@@ -75,7 +75,7 @@ Coordinates: WGS 84 / UTM (Snyder 1987). Survey every hole after drilling and re
 | `src/imagery.js` | image layers: TIFF/GeoTIFF reader, world files, KML/KMZ overlays, control-point fit, reprojection, GeoTIFF writer |
 | `src/ui.js`, `src/ui.html` | interface |
 | `dist/Drill_Hole_Planner.html` | the built program (one offline file) |
-| `tests/` | automated checks: closed-form geometry (`test.js`), terrain and pad search (`test_terrain.js`), DEM readers against GDAL (`test_dem.js` with files in `tests/data`), image layers against GDAL (`test_imagery.js` with files in `tests/imgdata`), uncertainty, deviation, drainage, tracks and GIS readers (`test_plus.js` with files in `tests/plusdata`), table and DXF import (`test_io.js` with files in `tests/iodata`), fault-intersection targets (`test_xs.js`), structural tools and logs (`test_struct.js`), core geometry of 2.6 (`test_core26.js`) |
+| `tests/` | automated checks: closed-form geometry (`test.js`), terrain and pad search (`test_terrain.js`), DEM readers against GDAL (`test_dem.js` with files in `tests/data`), image layers against GDAL (`test_imagery.js` with files in `tests/imgdata`), uncertainty, deviation, drainage, tracks and GIS readers (`test_plus.js` with files in `tests/plusdata`), table and DXF import (`test_io.js` with files in `tests/iodata`), fault-intersection targets (`test_xs.js`), structural tools and logs (`test_struct.js`), core geometry of 2.6 (`test_core26.js`), the corrections of 2.6.1: probabilities to the end of hole, survey arcs, pad volumes, gamma limits, finite lenses and fans, core-window warnings (`test_review.js`) |
 | `docs/Sample_DEM_demo_terrain_UTM36N.tif` | sample DEM at the example exposure (27.1020 N, 33.2550 E, 650 m) |
 | `docs/Sample_satellite_demo_UTM36N.tif`, `docs/Sample_geological_map_demo.*`, `docs/Sample_geological_map_scan_no_georef.jpg` | synthetic satellite image and geological map of the same area (GeoTIFF; PNG + world file + .prj; and an ungeoreferenced scan for trying the control-point tool, corner coordinates printed on it) |
 | `desktop/` | Windows desktop build (Electron) |
@@ -99,7 +99,7 @@ npm install && npm run desktop   # build the Windows program in desktop/out/
 
 If you use this software, please cite it (see `CITATION.cff`):
 
-Azab, I., 2026. Drill Hole Planner, version 2.0.1 [software]. Zenodo. https://doi.org/10.5281/zenodo.24909008
+Azab, I., 2026. Drill Hole Planner, version 2.6.1 [software]. Zenodo. https://doi.org/10.5281/zenodo.25094635
 
 The method is described in: Azab, I. Drill Hole Planner: an offline tool for siting vertical or inclined exploration holes from trench exposures in rugged terrain and confining core drilling to the mineralized window (submitted).
 

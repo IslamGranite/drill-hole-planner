@@ -33,6 +33,6 @@ ok(DH.xsLine(70, 120, 72, 121, [0, 0, 0]).err === 'xsPar', 'parallel faults');
 ok(DH.xsLine(30, 90, 30, 270, [0, 0, 0]).err === 'xsFlat', 'horizontal line');
 // Monte Carlo: repeatable, certain when no uncertainty, lower with more
 const m0 = DH.xsMC(P, 4, { n: 300, C: r.C, h: r.h, eoh: r.eoh }), m1 = DH.xsMC(P, 4, { n: 500, C: r.C, h: r.h, eoh: r.eoh, dDip: 3, dDd: 5, dXY: 1 }), m2 = DH.xsMC(P, 4, { n: 500, C: r.C, h: r.h, eoh: r.eoh, dDip: 3, dDd: 5, dXY: 1 });
-ok(m0.pHit === 1 && near(m0.d90, 0, 1e-6), 'no uncertainty: always inside'); ok(m1.pHit === m2.pHit && m1.pHit < 1 && m1.pHit > 0.3, 'repeatable, below 1: ' + m1.pHit);
+ok(m0.pHit === 1 && near(m0.d90, 0, 0.15), 'no uncertainty: always inside (to the 0.25 m sampling)'); ok(m1.pHit === m2.pHit && m1.pHit < 1 && m1.pHit > 0.3, 'repeatable, below 1: ' + m1.pHit);
 const m3 = DH.xsMC(P, 4, { n: 500, C: r.C, h: r.h, eoh: r.eoh, dDip: 8, dDd: 12, dXY: 2 }); ok(m3.pHit < m1.pHit, 'more uncertainty, lower chance');
 console.log(`test_xs: ${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

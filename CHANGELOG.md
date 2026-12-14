@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.6.1 (2026-12-12)
+Corrections after peer review. Each one is covered by `tests/test_review.js` (33 checks).
+
+- **Chance of a hit is now measured to the end of the hole (EOH).** Before, "hit" counted a crossing below the planned EOH, so a hole that stopped 5 m above the zone could show 100%. The Monte Carlo now reports three figures, each named in the interface, report and exports: first contact before EOH, zone crossed before EOH, and zone with its haloes inside the core window. The chance of crossing if the hole were deepened is shown only as a diagnostic. After the core window is sized, all three figures are recomputed for the final windows and end of hole, and every table, report and export shows these final values.
+- **Pierce-point ellipse.** It is now built from the full covariance, with the axes along the eigenvectors, and the share of pierce points inside it is reported.
+- **Survey paths between stations.** Positions, directions and contact crossings now lie on the minimum-curvature arc, not on the chord. The core axis for oriented core uses the arc direction.
+- **Pad cut and fill.** Cut and fill use trapezoidal area weights on a lattice of at least 21 × 21 nodes. A 20 m pad on a 10% slope gives the exact 100 m³ at any DEM cell size; v2.6.0 gave up to three times that on coarse DEMs.
+- **Gamma logs.**
+  - Readings with a dead-time loss nτ ≥ 0.5, or above the probe's maximum count rate, are marked invalid and break intercepts.
+  - Only count-rate curves (cps) are converted. A curve whose declared unit is not a count rate (API, GAPI, dose rate, concentration) is never converted; only a curve with a missing or unreadable unit can be confirmed as cps. A curve can be chosen from the log row.
+  - Depths in feet are converted to metres.
+  - Grades from assays and from eU are never ranked together; contacts copied from a cut-off are marked "pick".
+- **Finite lens targets.**
+  - The lens is now a cylinder of radius r and length L on the intersection line, not the infinite line.
+  - Simulated holes are curved, and nearly parallel fault pairs count as misses.
+  - New `lensFanMC`: a fan shares one geological realization per trial, one collar error per pad and one deviation per hole.
+- **Core-window warnings.** The plan warns (`dipPar`, `dipPast`) when, inside the dip range, the hole turns parallel to the zone or the contact passes the collar. In those cases no three-dip window covers every dip.
+- **Paper scripts.**
+  - `xs_lens.js` rewritten for finite lenses, with Wilson intervals and a sensitivity to lens position.
+  - `fan_planar.js` writes the fan cost components and the break-even (`L2_fan_cost_components.csv`).
+  - New `core_window_check.js` sweeps the whole dip range (`M_core_window_full_dip_sweep.csv`).
+  - `npm run paper` regenerates every table except the DEM tables, which `npm run paper:dem` regenerates.
+- Desktop build licence set to MIT (was UNLICENSED); the program's licence is placed next to the executable as `LICENSE_Drill_Hole_Planner.txt`.
+
 ## 2.6.0 (2026-12-09)
 Structurally controlled mineralisation:
 - Target kinds besides two faults:

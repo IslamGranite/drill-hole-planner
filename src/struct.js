@@ -100,6 +100,10 @@ function gammaFlags(cps, o = {}) { const tau = (+o.tau || 0) * 1e-6; return cps.
 // counts-per-second units accepted for conversion to eU; anything else (API, GAPI, ppm, ...) needs the user to confirm or choose
 const CPS_UNITS = /^(CPS|C\/S|CNTS?\/S(EC)?|COUNTS?\/S(EC)?|CTS\/S|CPS\.|1\/S)$/i;
 function isCpsUnit(u) { return CPS_UNITS.test(String(u || '').trim()); }
+// declared units that are not raw count rates (API gamma units, dose rates, concentrations): never converted to eU
+const NONCOUNT_UNITS = /^(API|GAPI|API[ -]?GR|GAPI\.|API\.|PPM|PPB|%|PCT|UR\/H(R)?|MR\/H(R)?|NGY\/H|UGY\/H|USV\/H|NSV\/H|UR|EU|EU3O8|PPM\s*EU)$/i;
+// 'cps' converts; 'none' (missing or unreadable unit) converts only after the user confirms it is cps; 'other' never converts
+function unitClass(u) { const t = String(u == null ? '' : u).trim(); if (!t || t === '?' || /^[-.\s]+$/.test(t)) return 'none'; if (CPS_UNITS.test(t)) return 'cps'; if (NONCOUNT_UNITS.test(t)) return 'other'; return 'none'; }
 // point readings at depths -> intervals between mid-points
 function toIntervals(depth, val) {
   const out = []; for (let i = 0; i < depth.length; i++) { if (!Number.isFinite(depth[i]) || !Number.isFinite(val[i])) continue; const a = i > 0 ? (depth[i - 1] + depth[i]) / 2 : depth[i] - (depth[1] - depth[0]) / 2, b = i < depth.length - 1 ? (depth[i] + depth[i + 1]) / 2 : depth[i] + (depth[i] - depth[i - 1]) / 2; out.push({ from: Math.max(0, a), to: b, v: val[i] }); }
@@ -198,6 +202,6 @@ function nextHoles(cand, pts, spacing, k = 5) {
 }
 
 const api = { normal, dirOf, planeOfNormal, lineOf, coreFrame, ocToPlane, planeToOc, proj, poleTP, greatCircle, smallCircle, kmeansAxial, density,
-  readLAS, gammaEU, gammaFlags, isCpsUnit, toIntervals, intercepts, tps, tpsLOO, hitSurface, dipProfile, spacingMC, qcStandards, qcBlanks, qcDuplicates, nextHoles, solve };
+  readLAS, gammaEU, gammaFlags, isCpsUnit, unitClass, toIntervals, intercepts, tps, tpsLOO, hitSurface, dipProfile, spacingMC, qcStandards, qcBlanks, qcDuplicates, nextHoles, solve };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.STX = api;
 })(typeof window !== 'undefined' ? window : globalThis);
